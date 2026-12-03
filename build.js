@@ -315,7 +315,7 @@ const foot = `</main>
 <div><a class="foot-logo" href="/"><img src="/img/logo-dark.png" width="548" height="549" alt="FW Pest Pros"></a><p style="margin-top:14px;max-width:24em">Helping Fort Worth homeowners compare local pest control companies.</p></div>
 <div><h3>Pests</h3><ul>${pests.map(p=>`<li><a href="/${p.slug}">${p.name}</a></li>`).join('')}</ul></div>
 <div><h3>Cities</h3><ul><li><a href="/companies">Fort Worth</a></li>${cities.slice(0,7).map(c=>`<li><a href="/pest-control/${c.slug}">${c.name}</a></li>`).join('')}<li><a href="/pest-control">All cities</a></li></ul></div>
-<div><h3>FW Pest Pros</h3><ul><li><a href="/#quote">Get quotes</a></li><li><a href="/companies">Compare companies</a></li><li><a href="/for-businesses">For pest control companies</a></li><li><a href="/privacy">Privacy</a></li><li><a href="mailto:${EMAIL}">${EMAIL}</a></li></ul></div>
+<div><h3>FW Pest Pros</h3><ul><li><a href="/#quote">Get quotes</a></li><li><a href="/companies">Compare companies</a></li><li><a href="/for-businesses">For pest control companies</a></li><li><a href="/privacy">Privacy</a></li><li><a href="/terms">Terms</a></li><li><a href="mailto:${EMAIL}">${EMAIL}</a></li></ul></div>
 </div>
 <p class="fine">FW Pest Pros is a directory and referral service, not a pest control company, and does not perform pest control work. Information on this site is for general reference. Before hiring, check each provider's license, insurance, pricing and service details directly. &copy; 2026 FW Pest Pros.</p>
 </div></footer>
@@ -536,7 +536,7 @@ files['for-businesses.html'] = head('For pest control companies | FW Pest Pros',
 <ul class="perks">
 <li><h3>A free basic listing</h3><p>Your company name, phone, website, services and service area, kept accurate.</p></li>
 <li><h3>Requests that match your work</h3><p>Tell us which pests and cities you cover, so the requests you hear about fit your business.</p></li>
-<li><h3>Featured placement and lead options</h3><p>Want more requests? Ask us about featured spots and pay-per-lead options.</p></li>
+<li><h3>Featured placement and lead options</h3><p>Want more requests? Ask us about featured spots and pay-per-lead options. See our <a href="/terms">terms</a>.</p></li>
 <li><h3>Easy to change</h3><p>Email us any time to update your details or remove your listing.</p></li>
 </ul>
 </div>
@@ -569,6 +569,28 @@ files['privacy.html'] = head('Privacy | FW Pest Pros','How FW Pest Pros collects
 <h2>How we use it</h2><ul><li>To pass your request to a few local pest control companies so they can contact you about a quote.</li><li>To reply to you and follow up on your request.</li><li>To keep company listings accurate.</li></ul>
 <h2>Who we share it with</h2><p>We share quote requests only with pest control companies that may be able to help. Some of these companies may pay FW Pest Pros for listings or referrals. We don't sell your information to data brokers or advertisers. Forms on this site are processed by our hosting provider, Netlify.</p>
 <h2>Your choices</h2><p>To see, correct or delete the information you sent us, email <a href="mailto:${EMAIL}">${EMAIL}</a>. Companies can ask to update or remove their listing the same way.</p>
+<h2>Contact</h2><p>FW Pest Pros, Fort Worth, Texas. <a href="mailto:${EMAIL}">${EMAIL}</a></p>
+</div></section>` + foot;
+
+files['terms.html'] = head('Terms | FW Pest Pros','Terms for using FW Pest Pros, and for pest control companies that buy featured listings or leads.','/terms') + `
+<section class="page-hero on-dark"><div class="wrap"><h1 class="display">Terms</h1><p>Plain-language terms for using this site and for companies that pay for featured listings or leads. Last updated December 2026.</p></div></section>
+<section class="band"><div class="wrap legal">
+<h2>Who we are</h2><p>FW Pest Pros is an online directory that helps homeowners in Fort Worth and Tarrant County, Texas compare pest control companies and request quotes. "We" means FW Pest Pros. "You" means anyone using the site, or a pest control company that signs up for a paid plan.</p>
+<h2>For homeowners</h2><ul><li>Listings and pages are general information, not recommendations. We don't do pest control work and we aren't part of any company listed here.</li><li>Check each company's license, insurance, pricing and reviews before you hire them. Any agreement for work is between you and that company.</li><li>When you send a quote request, we share it with a few local companies so they can contact you. See our <a href="/privacy">privacy page</a>.</li></ul>
+<h2>Free listings</h2><p>A basic listing is free. We may add, edit or remove listings to keep the directory accurate. Companies can ask us to update or remove their listing at <a href="mailto:${EMAIL}">${EMAIL}</a>.</p>
+<h2>Paid plans for pest control companies</h2>
+<p><strong>Featured Listing: $99 per month.</strong> Your company is placed at the top of the directory and receives homeowner quote requests that match the pests and cities you serve. It's billed monthly in advance and renews each month until you cancel.</p>
+<p><strong>Free trial.</strong> New sign-ups get a 30-day free trial. A card is required to start. If you don't cancel before the trial ends, the monthly fee starts on the trial's end date.</p>
+<p><strong>Lead fee: $35 per lead.</strong> A lead is one homeowner quote request that we deliver to you. Your first 3 leads are free. Lead fees are added to your next monthly bill.</p>
+<p><strong>Lead credits.</strong> If a lead is a duplicate, has fake or unreachable contact details, or is for a pest or city you told us you don't serve, email us within 7 days of receiving it and we'll review it. If we agree, we'll credit that lead fee on your next bill.</p>
+<p><strong>No guarantees.</strong> We don't promise a set number of leads, calls or jobs, or any amount of revenue.</p>
+<h2>Payment</h2><ul><li>You can pay by card, or by invoice if we've agreed to that. Payments are processed by Stripe.</li><li>Invoices are due within 15 days.</li><li>If a payment fails or an invoice is overdue, we may pause your featured placement and lead delivery until it's paid.</li><li>Prices don't include sales tax. If tax applies, it will appear on your bill.</li><li>We'll email you at least 30 days before any price change takes effect.</li></ul>
+<h2>Canceling</h2><p>You can cancel any time by emailing <a href="mailto:${EMAIL}">${EMAIL}</a>. Your plan stays active until the end of the month you've already paid for, and we don't refund partial months. Lead fees for leads delivered before you cancel are still due. Your free basic listing stays up unless you ask us to remove it.</p>
+<h2>Your responsibilities as a company</h2><ul><li>Keep the details you give us accurate, including the pests and cities you serve.</li><li>Hold any license and insurance that Texas law requires for your work.</li><li>Contact homeowners promptly and professionally.</li><li>Use a homeowner's details only to respond to their request. Don't sell or share them.</li></ul>
+<p>We may suspend or end a paid plan if a company breaks these terms or gets repeated, serious complaints from homeowners.</p>
+<h2>Limits on our responsibility</h2><p>We're not responsible for work done by any listed company, or for what happens between a homeowner and a company. The site is provided "as is." To the extent Texas law allows, our total responsibility to a company for any claim is limited to the fees it paid us in the 3 months before the claim.</p>
+<h2>Changes to these terms</h2><p>We may update these terms. We'll change the date at the top, and we'll email companies on paid plans before any change that affects them takes effect.</p>
+<h2>Texas law</h2><p>These terms are governed by the laws of the State of Texas.</p>
 <h2>Contact</h2><p>FW Pest Pros, Fort Worth, Texas. <a href="mailto:${EMAIL}">${EMAIL}</a></p>
 </div></section>` + foot;
 
@@ -641,7 +663,7 @@ ${(()=>{const cs=cities.filter(x=>{const g=cityCos(x);return [...g.based,...g.na
 }
 
 files['robots.txt'] = 'User-agent: *\nAllow: /\nSitemap: '+SITE+'/sitemap.xml\n';
-files['sitemap.xml'] = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ['/', ...pests.map(p=>'/'+p.slug), '/companies', ...companies.map(c=>'/companies/'+c.slug), '/pest-control', ...cities.map(c=>'/pest-control/'+c.slug), '/for-businesses', '/privacy'].map(u=>`<url><loc>${SITE}${u}</loc></url>`).join('\n') + '\n</urlset>\n';
+files['sitemap.xml'] = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ['/', ...pests.map(p=>'/'+p.slug), '/companies', ...companies.map(c=>'/companies/'+c.slug), '/pest-control', ...cities.map(c=>'/pest-control/'+c.slug), '/for-businesses', '/privacy', '/terms'].map(u=>`<url><loc>${SITE}${u}</loc></url>`).join('\n') + '\n</urlset>\n';
 
 fs.mkdirSync(path.join(OUT, 'companies'), {recursive: true});
 fs.mkdirSync(path.join(OUT, 'pest-control'), {recursive: true});
