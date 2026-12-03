@@ -1,0 +1,375 @@
+// Builds the FW Pest Pros static site into ./site
+const fs = require('fs');
+const path = require('path');
+const OUT = path.join(__dirname, 'site');
+const SITE = 'https://fwpestpros.com';
+const EMAIL = 'paul@fwpestpros.com';
+
+const pests = [
+ {slug:'termites', name:'Termites', hint:'Mud tubes, discarded wings', intro:'Termites eat wood from the inside, so damage often goes unnoticed for a long time. North Texas homes mostly deal with subterranean termites, which live in the soil and travel up into the house.', signs:['Pencil-width mud tubes on your foundation, slab or walls','Small discarded wings near windows and doors, often after a spring swarm','Wood that sounds hollow when you tap it','Doors or windows that suddenly stick'], when:'Call for an inspection as soon as you see mud tubes or a swarm indoors. Termite work is usually not an emergency, but damage keeps adding up until it is treated.', ask:['Will you do a full inspection first, and is it free?','Do you recommend a liquid barrier or a bait system for my home, and why?','Is there a warranty, and what does renewal cost each year?','Are you licensed with the Texas Department of Agriculture?']},
+ {slug:'rodents', name:'Rodents', hint:'Droppings, scratching at night', intro:'Mice and rats move indoors looking for food, water and shelter, especially when the weather turns. They can chew wiring and insulation, so it pays to act early.', signs:['Droppings in cabinets, drawers, the garage or the attic','Scratching or scurrying in walls or ceilings at night','Gnaw marks on food packaging, wood or wires','Greasy rub marks along walls and baseboards'], when:'Call soon if you hear activity in walls or find droppings in more than one place. Rodent numbers grow quickly.', ask:['Will you seal the entry points, or only trap?','Do you use traps, bait, or both, and is it safe around my pets?','How many follow-up visits are included?','Do you clean up droppings or damaged insulation?']},
+ {slug:'bed-bugs', name:'Bed bugs', hint:'Bites in a line, spots on sheets', intro:'Bed bugs hide in mattress seams, furniture and cracks near where people sleep. They travel in luggage and used furniture, and they are hard to get rid of without a plan.', signs:['Itchy bites, often in a line or cluster, after sleeping','Small rust-colored or dark spots on sheets and mattress seams','Tiny brown bugs or pale eggs in mattress seams or furniture joints','A musty smell in heavily affected rooms'], when:'Call as soon as you confirm a bug. Bed bugs spread from room to room, and early treatment is usually cheaper.', ask:['Do you use heat treatment, chemical treatment, or both?','How many visits does it take, and is a follow-up inspection included?','What do I need to do to prepare my home?','Do you guarantee the result for a set period?']},
+ {slug:'mosquitoes', name:'Mosquitoes', hint:'Standing water, bites at dusk', intro:'Mosquitoes breed in standing water, and Fort Worth summers give them a long season. A yard treatment plan can make your outdoor space usable again.', signs:['Lots of bites around dawn and dusk','Standing water in gutters, buckets, plant saucers or low spots in the yard','Shady, damp areas where mosquitoes rest during the day'], when:'Call before peak season or once bites make your yard hard to use. Most plans run on a regular schedule through the warm months.', ask:['How often do you treat, and for how many months?','Do you also look for and remove standing water?','Is the treatment safe for kids and pets once dry?','Can I cancel or pause the plan?']},
+ {slug:'ants', name:'Ants', hint:'Fire ant mounds, kitchen trails', intro:'Texas homes see several kinds of ants, from fire ants in the yard to small ants trailing into kitchens. The right treatment depends on the type.', signs:['Fire ant mounds in the lawn or along sidewalks','Trails of small ants along counters, floors or windowsills','Fine sawdust near wood, which can point to carpenter ants'], when:'Call if trails keep coming back after you clean, or if fire ant mounds are near where kids and pets play.', ask:['Which type of ant do you think this is?','Do you treat inside, outside, or both?','How long until I see results?','Is a follow-up visit included?']},
+ {slug:'roaches', name:'Roaches', hint:'Droppings, seen at night', intro:'Roaches hide in warm, damp spots like kitchens, bathrooms and garages. Seeing one in daylight often means there are many more out of sight.', signs:['Roaches seen at night or in daylight in the kitchen or bathroom','Droppings that look like ground pepper in cabinets and drawers','A musty, oily smell in closed spaces','Egg cases behind appliances or in cabinet corners'], when:'Call if you see roaches regularly or find droppings. Indoor roach problems rarely clear up on their own.', ask:['Which kind of roach is this, and where is it coming from?','Do you use gel bait, spray, or both?','How many visits does it take?','Is it safe to use the kitchen after treatment?']}
+];
+const formPests = [...pests.map(p=>({v:p.name,h:p.hint})),{v:'Scorpions or spiders',h:'Seen indoors or outside'},{v:'Something else',h:'Or not sure yet'}];
+const areas = ['Fort Worth','Arlington','Keller','North Richland Hills','Haltom City','Saginaw','Benbrook','Burleson','Crowley','White Settlement','Watauga','Hurst'];
+
+const css = `
+:root{--red:#DD151C;--red-dark:#B30F15;--black:#111111;--ink:#161616;--stone:#F5F4F2;--slate:#5C5C5C;--line:#E2DFDB;--tint:#FDECEC;--white:#FFFFFF;--on-dark:#D9D9D9}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{font-family:Archivo,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:17px;line-height:1.6;color:var(--ink);background:var(--white);-webkit-font-smoothing:antialiased}
+img,svg{display:block;max-width:100%;height:auto}
+a{color:var(--red)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.on-dark a:focus-visible,.on-dark button:focus-visible{outline-color:var(--white)}
+.wrap{max-width:1160px;margin:0 auto;padding:0 24px}
+.display{font-stretch:118%;font-weight:800;letter-spacing:-.015em;line-height:1.04}
+.skip{position:absolute;left:-999px;top:8px;background:var(--red);color:var(--white);padding:8px 14px;border-radius:8px;z-index:50}
+.skip:focus{left:12px}
+.site-head{background:var(--white);border-bottom:4px solid var(--red)}
+.site-head .wrap{display:flex;align-items:center;justify-content:space-between;min-height:96px;gap:20px}
+.brand{display:block;text-decoration:none}
+.brand img{height:74px;width:auto}
+.site-nav{display:flex;align-items:center;gap:26px}
+.site-nav a{color:var(--ink);text-decoration:none;font-size:15px;font-weight:600}
+.site-nav a:hover{color:var(--red)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--red);color:var(--white);font:inherit;font-weight:700;font-size:16px;text-decoration:none;padding:13px 22px;border-radius:10px;border:0;cursor:pointer;transition:background .15s}
+.btn:hover{background:var(--red-dark)}
+.site-nav .btn{color:var(--white);padding:10px 18px;font-size:15px}
+.site-nav .btn:hover{color:var(--white)}
+.btn-dark{background:var(--black);color:var(--white)}
+.btn-dark:hover{background:#2a2a2a}
+.hero{background:var(--black);color:var(--white);padding:64px 0 80px}
+.hero-grid{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start}
+.hero h1{font-size:clamp(42px,5.6vw,70px);margin-bottom:22px;color:var(--white)}
+.hero .lead{font-size:20px;color:var(--on-dark);max-width:30em;margin-bottom:30px}
+.hero-points{list-style:none;display:grid;gap:10px;color:var(--on-dark);margin-bottom:34px}
+.hero-points li{padding-left:28px;position:relative}
+.hero-points li::before{content:"";position:absolute;left:0;top:.45em;width:14px;height:8px;border-left:3px solid var(--red);border-bottom:3px solid var(--red);transform:rotate(-45deg)}
+.hero-note{font-size:15px;color:#A8A8A8}
+.hero-note a{color:var(--white)}
+.page-hero{background:var(--black);color:var(--white);padding:56px 0 60px}
+.page-hero h1{font-size:clamp(36px,4.6vw,56px);margin-bottom:16px;max-width:16em}
+.page-hero p{font-size:19px;color:var(--on-dark);max-width:38em}
+.crumbs{font-size:14px;margin-bottom:18px;color:#A8A8A8}
+.crumbs a{color:var(--on-dark)}
+.quote{background:var(--white);color:var(--ink);border-radius:18px;padding:30px;border-top:6px solid var(--red);box-shadow:0 24px 60px -24px rgba(0,0,0,.7)}
+.quote h2{font-size:28px;margin-bottom:4px}
+.quote .sub{color:var(--slate);font-size:15px;margin-bottom:20px}
+fieldset{border:0;margin:0 0 18px}
+legend{font-weight:700;font-size:15px;margin-bottom:10px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tile{position:relative}
+.tile input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer;margin:0}
+.tile span{display:block;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;line-height:1.3;transition:border-color .15s,background .15s}
+.tile b{display:block;font-size:15px}
+.tile small{color:var(--slate);font-size:13px}
+.tile input:checked+span{border:2px solid var(--red);background:var(--tint);padding:9.5px 11.5px}
+.tile input:focus-visible+span{outline:3px solid var(--red);outline-offset:2px}
+.tile:hover span{border-color:var(--red)}
+label.f{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
+.quote input:not([type=radio]),.quote select,.quote textarea,.claim input:not([type=checkbox]),.claim select,.claim textarea{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--white);color:var(--ink);margin-bottom:14px}
+.quote textarea,.claim textarea{resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.quote .btn,.claim .btn{width:100%;margin-top:4px}
+.consent{font-size:13px;color:var(--slate);margin-top:12px;line-height:1.5}
+.hp{position:absolute;left:-9999px}
+.band{padding:84px 0}
+.band-stone{background:var(--stone)}
+.head{max-width:40em;margin-bottom:40px}
+.head h2{font-size:clamp(30px,3.6vw,44px);margin-bottom:12px}
+.head p{color:var(--slate);font-size:18px}
+.pest-list{list-style:none;display:grid;grid-template-columns:1fr 1fr;column-gap:56px;border-top:3px solid var(--red)}
+.pest-list li{border-bottom:1px solid var(--line)}
+.pest-list a{display:grid;grid-template-columns:1fr auto;align-items:center;gap:16px;padding:22px 0;text-decoration:none;color:var(--ink)}
+.pest-list strong{font-stretch:118%;font-weight:800;font-size:28px;letter-spacing:-.01em;display:block;line-height:1.1;margin-bottom:4px}
+.pest-list em{font-style:normal;color:var(--slate);font-size:15px}
+.pest-list .go{font-size:14px;font-weight:700;color:var(--red);white-space:nowrap}
+.pest-list a:hover strong{color:var(--red)}
+.steps{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:40px;counter-reset:s}
+.steps li{counter-increment:s}
+.steps li::before{content:counter(s);display:block;font-stretch:125%;font-weight:800;font-size:64px;line-height:1;color:var(--red);margin-bottom:14px}
+.steps h3{font-size:22px;margin-bottom:6px}
+.steps p{color:var(--slate)}
+.hire{display:grid;grid-template-columns:.9fr 1.1fr;gap:56px;align-items:start}
+.hire-pros{width:100%;max-width:400px;margin-top:8px}
+.checklist{list-style:none;display:grid;gap:0;background:var(--white);border-radius:14px;border:1px solid var(--line)}
+.checklist li{padding:18px 22px 18px 56px;position:relative;border-bottom:1px solid var(--line)}
+.checklist li:last-child{border-bottom:0}
+.checklist li::before{content:"";position:absolute;left:22px;top:22px;width:18px;height:18px;border:2px solid var(--red);border-radius:5px}
+.checklist li::after{content:"";position:absolute;left:27px;top:25px;width:8px;height:5px;border-left:2.5px solid var(--red);border-bottom:2.5px solid var(--red);transform:rotate(-45deg)}
+.areas{display:flex;flex-wrap:wrap;gap:8px}
+.areas li{list-style:none;background:var(--white);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:15px}
+.biz-band{background:var(--red);color:var(--white);padding:64px 0}
+.biz-band .wrap{display:grid;grid-template-columns:1.4fr .6fr;gap:40px;align-items:center}
+.biz-band h2{font-size:clamp(28px,3.4vw,40px);margin-bottom:10px;color:var(--white)}
+.biz-band p{font-size:18px;max-width:34em;color:#FFE3E4}
+.biz-band .btn{justify-self:end}
+.faq{max-width:780px}
+.faq details{border-bottom:1px solid var(--line);padding:20px 0}
+.faq details:first-of-type{border-top:3px solid var(--red)}
+.faq summary{cursor:pointer;list-style:none;font-weight:700;font-size:19px;display:flex;justify-content:space-between;gap:16px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-size:26px;line-height:1;color:var(--red);font-weight:400}
+.faq details[open] summary::after{content:"\\2212"}
+.faq details p{margin-top:10px;color:var(--slate);max-width:40em}
+.article{display:grid;grid-template-columns:1.15fr .85fr;gap:56px;align-items:start}
+.prose h2{font-size:28px;margin:36px 0 12px}
+.prose h2:first-child{margin-top:0}
+.prose p{margin-bottom:14px;max-width:36em}
+.prose ul{padding-left:0;list-style:none;margin-bottom:14px}
+.prose ul li{padding:10px 0 10px 28px;position:relative;border-bottom:1px solid var(--line)}
+.prose ul li::before{content:"";position:absolute;left:4px;top:1.15em;width:9px;height:9px;border-radius:50%;background:var(--red)}
+.sticky{position:sticky;top:24px}
+.quote-alt{border:1px solid var(--line);border-top:6px solid var(--red);box-shadow:none}
+.related{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.related a{border:1.5px solid var(--line);border-radius:10px;padding:8px 14px;text-decoration:none;font-weight:600;font-size:15px;color:var(--ink)}
+.related a:hover{border-color:var(--red);color:var(--red)}
+.claim{background:var(--white);border:1px solid var(--line);border-top:6px solid var(--red);border-radius:18px;padding:30px}
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin-bottom:16px}
+.checks label{display:flex;gap:8px;align-items:center;font-size:15px}
+.checks input{accent-color:var(--red)}
+.perks{list-style:none;display:grid;gap:22px}
+.perks h3{font-size:20px;margin-bottom:4px}
+.perks p{color:var(--slate)}
+.biz-pros{max-width:360px;margin-bottom:28px}
+.simple{min-height:70vh;display:grid;place-items:center;text-align:center;padding:64px 24px}
+.simple img{max-width:280px;margin:0 auto 20px}
+.simple h1{font-size:clamp(36px,5vw,56px);margin-bottom:14px}
+.simple p{color:var(--slate);font-size:18px;max-width:30em;margin:0 auto 26px}
+.legal{max-width:760px}
+.legal h2{font-size:24px;margin:30px 0 8px}
+.legal p,.legal li{color:#2E2E2E;margin-bottom:10px}
+.legal ul{padding-left:20px}
+.site-foot{background:var(--black);color:#B5B5B5;padding:56px 0 36px;font-size:15px;border-top:4px solid var(--red)}
+.foot-top{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:40px;margin-bottom:36px}
+.foot-logo img{width:150px;height:auto}
+.site-foot h3{color:var(--white);font-size:15px;margin-bottom:10px}
+.site-foot ul{list-style:none;display:grid;gap:6px}
+.site-foot a{color:var(--white);text-decoration:none}
+.site-foot a:hover{color:#FF6B70;text-decoration:underline}
+.fine{border-top:1px solid rgba(255,255,255,.12);padding-top:22px;font-size:13px;line-height:1.6}
+@media (max-width:960px){
+.hero-grid,.article,.hire,.biz-band .wrap{grid-template-columns:1fr}
+.biz-band .btn{justify-self:start}
+.sticky{position:static}
+.pest-list{grid-template-columns:1fr}
+.steps{grid-template-columns:1fr;gap:28px}
+.foot-top{grid-template-columns:1fr 1fr}
+.site-nav a:not(.btn){display:none}
+}
+@media (max-width:560px){
+.wrap{padding:0 16px}
+.two,.checks{grid-template-columns:1fr}
+.hero{padding:44px 0 56px}
+.band{padding:60px 0}
+.quote,.claim{padding:22px}
+.brand img{height:50px}
+.site-head .wrap{min-height:66px}
+.foot-top{grid-template-columns:1fr}
+.pest-list .go{display:none}
+}`;
+
+const head = (title, desc, pth) => `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${title}</title>
+<meta name="description" content="${desc}">
+<link rel="canonical" href="${SITE}${pth}">
+<meta property="og:title" content="${title}">
+<meta property="og:description" content="${desc}">
+<meta property="og:type" content="website">
+<meta property="og:image" content="${SITE}/img/icon-512.png">
+<meta name="theme-color" content="#111111">
+<link rel="icon" href="/img/favicon-64.png" type="image/png">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head"><div class="wrap">
+<a class="brand" href="/"><img src="/img/logo-horizontal.png" width="575" height="180" alt="FW Pest Pros"></a>
+<nav class="site-nav" aria-label="Main">
+<a href="/#pests">Pests</a><a href="/#how">How it works</a><a href="/for-businesses">For businesses</a><a class="btn" href="/#quote">Get quotes</a>
+</nav></div></header>
+<main id="main">`;
+
+const foot = `</main>
+<footer class="site-foot on-dark"><div class="wrap">
+<div class="foot-top">
+<div><a class="foot-logo" href="/"><img src="/img/logo-dark.png" width="548" height="549" alt="FW Pest Pros"></a><p style="margin-top:14px;max-width:24em">Helping Fort Worth homeowners compare local pest control companies.</p></div>
+<div><h3>Pests</h3><ul>${pests.map(p=>`<li><a href="/${p.slug}">${p.name}</a></li>`).join('')}</ul></div>
+<div><h3>FW Pest Pros</h3><ul><li><a href="/#quote">Get quotes</a></li><li><a href="/for-businesses">For pest control companies</a></li><li><a href="/privacy">Privacy</a></li><li><a href="mailto:${EMAIL}">${EMAIL}</a></li></ul></div>
+</div>
+<p class="fine">FW Pest Pros is a directory and referral service, not a pest control company, and does not perform pest control work. Information on this site is for general reference. Before hiring, check each provider's license, insurance, pricing and service details directly. &copy; 2026 FW Pest Pros.</p>
+</div></footer>
+</body>
+</html>`;
+
+const quoteForm = (preset, page, alt) => `<div class="quote${alt?' quote-alt':''}" id="quote">
+<h2 class="display">Get free quotes</h2>
+<p class="sub">One short form. Local companies reach out to you.</p>
+<form name="quote-request" method="POST" action="/thanks" data-netlify="true" netlify-honeypot="company-website">
+<input type="hidden" name="form-name" value="quote-request">
+<input type="hidden" name="page" value="${page}">
+<p class="hp"><label>Leave empty <input name="company-website" tabindex="-1" autocomplete="off"></label></p>
+<fieldset><legend>What's the problem?</legend><div class="tiles">
+${formPests.map((p,i)=>`<label class="tile"><input type="radio" name="pest" value="${p.v}"${p.v===preset?' checked':''}${i===0?' required':''}><span><b>${p.v}</b><small>${p.h}</small></span></label>`).join('\n')}
+</div></fieldset>
+<div class="two">
+<div><label class="f" for="zip-${page}">ZIP code</label><input id="zip-${page}" name="zip" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" autocomplete="postal-code" required></div>
+<div><label class="f" for="when-${page}">How soon?</label><select id="when-${page}" name="timing" required><option value="">Choose one</option><option>As soon as possible</option><option>This week</option><option>Within a month</option><option>Just comparing prices</option></select></div>
+</div>
+<label class="f" for="name-${page}">Your name</label><input id="name-${page}" name="name" autocomplete="name" required>
+<div class="two">
+<div><label class="f" for="phone-${page}">Phone</label><input id="phone-${page}" name="phone" type="tel" autocomplete="tel" required></div>
+<div><label class="f" for="email-${page}">Email</label><input id="email-${page}" name="email" type="email" autocomplete="email" required></div>
+</div>
+<label class="f" for="details-${page}">Anything else we should know? (optional)</label><textarea id="details-${page}" name="details" rows="3"></textarea>
+<button class="btn" type="submit">Send my request</button>
+<p class="consent">By sending, you agree that FW Pest Pros may share your request with a few local pest control companies so they can contact you about a quote. See our <a href="/privacy">privacy page</a>.</p>
+</form></div>`;
+
+const files = {};
+files['styles.css'] = css.trim();
+files['index.html'] = head('FW Pest Pros | Compare pest control companies in Fort Worth, TX','Compare local pest control companies in Fort Worth. Request free quotes for termites, rodents, bed bugs, mosquitoes, ants, roaches and more.','/') + `
+<section class="hero on-dark"><div class="wrap hero-grid">
+<div>
+<h1 class="display">What's bugging your Fort Worth home?</h1>
+<p class="lead">Pick the pest, add your ZIP code, and we'll pass your request to local pest control companies that handle it. You compare quotes and choose.</p>
+<ul class="hero-points"><li>Free for homeowners</li><li>Local companies serving Fort Worth and nearby cities</li><li>No account, no spam lists</li></ul>
+<p class="hero-note">Run a pest control company? <a href="/for-businesses">Claim your free listing</a>.</p>
+</div>
+${quoteForm('','home',false)}
+</div></section>
+<section class="band" id="pests"><div class="wrap">
+<div class="head"><h2 class="display">Not sure what you're dealing with?</h2><p>Start with the signs. Each guide covers what to look for, when to call, and what to ask before you hire.</p></div>
+<ul class="pest-list">${pests.map(p=>`<li><a href="/${p.slug}"><span><strong>${p.name}</strong><em>${p.hint}</em></span><span class="go">Signs and questions</span></a></li>`).join('')}</ul>
+</div></section>
+<section class="band band-stone" id="how"><div class="wrap">
+<div class="head"><h2 class="display">How it works</h2><p>Three steps, and you stay in charge of who you hire.</p></div>
+<ol class="steps">
+<li><h3>Tell us the problem</h3><p>Choose the pest, add your ZIP code and how soon you need help.</p></li>
+<li><h3>We pass it on</h3><p>Your request goes to local pest control companies that serve your area and handle that pest.</p></li>
+<li><h3>Compare and choose</h3><p>Companies contact you with quotes. Ask questions, compare, and hire the one that fits.</p></li>
+</ol></div></section>
+<section class="band"><div class="wrap hire">
+<div><div class="head" style="margin-bottom:24px"><h2 class="display">Before you hire anyone</h2><p>Good companies are happy to answer these. If one won't, keep looking.</p></div>
+<img class="hire-pros" src="/img/two-pros.png" width="517" height="359" alt="Two cartoon pest control technicians in red uniforms with spray gear" loading="lazy"></div>
+<ul class="checklist">
+<li>Are you licensed with the Texas Department of Agriculture? You can look up any license on the TDA website.</li>
+<li>Will you inspect first and explain what you found?</li>
+<li>What exactly will you treat, with what, and is it safe for kids and pets?</li>
+<li>How many visits are included, and what does a follow-up cost?</li>
+<li>Is there a guarantee, and what does it cover?</li>
+<li>Can I get the price and plan in writing?</li>
+</ul></div></section>
+<section class="band band-stone"><div class="wrap">
+<div class="head"><h2 class="display">Serving Fort Worth and nearby</h2><p>Don't see your city? Send a request with your ZIP code and we'll check.</p></div>
+<ul class="areas">${areas.map(a=>`<li>${a}</li>`).join('')}</ul>
+</div></section>
+<section class="biz-band on-dark"><div class="wrap">
+<div><h2 class="display">Own a pest control company in Fort Worth?</h2><p>Make sure homeowners see your correct details. Basic listings are free.</p></div>
+<a class="btn btn-dark" href="/for-businesses">Claim your listing</a>
+</div></section>
+<section class="band"><div class="wrap">
+<div class="head"><h2 class="display">Questions</h2></div>
+<div class="faq">
+<details><summary>Is this free?</summary><p>Yes. Requesting quotes through FW Pest Pros costs homeowners nothing.</p></details>
+<details><summary>Who will contact me?</summary><p>A few local pest control companies that serve your area and handle your type of pest. Some of these companies may pay FW Pest Pros for listings or referrals.</p></details>
+<details><summary>Do you recommend or guarantee a company?</summary><p>No. We help you compare local options. Check each company's license, insurance, pricing and guarantee before you hire.</p></details>
+<details><summary>How fast will I hear back?</summary><p>It depends on the company and how busy they are. If it's urgent, choose "As soon as possible" in the form.</p></details>
+<details><summary>I run a pest control company. How do I get listed?</summary><p>Use the <a href="/for-businesses">claim your listing</a> form, or email <a href="mailto:${EMAIL}">${EMAIL}</a>.</p></details>
+</div></div></section>` + foot;
+
+for (const p of pests) {
+  const others = pests.filter(o=>o.slug!==p.slug);
+  files[p.slug+'.html'] = head(`${p.name} in Fort Worth: signs, when to call, what to ask | FW Pest Pros`, `Signs of ${p.name.toLowerCase()} in Fort Worth homes, when to call a pro, and what to ask before you hire. Request free quotes from local companies.`, '/'+p.slug) + `
+<section class="page-hero on-dark"><div class="wrap">
+<p class="crumbs"><a href="/">Home</a> / <a href="/#pests">Pests</a> / ${p.name}</p>
+<h1 class="display">${p.name} in Fort Worth</h1>
+<p>${p.intro}</p>
+</div></section>
+<section class="band"><div class="wrap article">
+<div class="prose">
+<h2 class="display">Signs to look for</h2>
+<ul>${p.signs.map(s=>`<li>${s}</li>`).join('')}</ul>
+<h2 class="display">When to call a pro</h2>
+<p>${p.when}</p>
+<h2 class="display">What to ask before you hire</h2>
+<ul>${p.ask.map(s=>`<li>${s}</li>`).join('')}</ul>
+<h2 class="display">Other pests</h2>
+<div class="related">${others.map(o=>`<a href="/${o.slug}">${o.name}</a>`).join('')}</div>
+</div>
+<div class="sticky">${quoteForm(p.name,p.slug,true)}</div>
+</div></section>` + foot;
+}
+
+files['for-businesses.html'] = head('For pest control companies | FW Pest Pros','Claim or update your free FW Pest Pros listing and reach Fort Worth homeowners looking for pest control.','/for-businesses') + `
+<section class="page-hero on-dark"><div class="wrap">
+<p class="crumbs"><a href="/">Home</a> / For businesses</p>
+<h1 class="display">Get found by Fort Worth homeowners</h1>
+<p>FW Pest Pros helps local homeowners compare pest control companies. Claim your free listing so they see the right details, and ask about getting more requests.</p>
+</div></section>
+<section class="band"><div class="wrap article">
+<div>
+<img class="biz-pros" src="/img/two-pros.png" width="517" height="359" alt="Two cartoon pest control technicians in red uniforms with spray gear" loading="lazy">
+<ul class="perks">
+<li><h3>A free basic listing</h3><p>Your company name, phone, website, services and service area, kept accurate.</p></li>
+<li><h3>Requests that match your work</h3><p>Tell us which pests and cities you cover, so the requests you hear about fit your business.</p></li>
+<li><h3>Featured placement and lead options</h3><p>Want more requests? Ask us about featured spots and pay-per-lead options.</p></li>
+<li><h3>Easy to change</h3><p>Email us any time to update your details or remove your listing.</p></li>
+</ul>
+</div>
+<div class="claim" id="claim">
+<h2 class="display" style="font-size:28px;margin-bottom:4px">Claim or update your listing</h2>
+<p class="consent" style="margin:0 0 18px;font-size:15px">We reply by email, usually within one business day.</p>
+<form name="claim-listing" method="POST" action="/thanks" data-netlify="true" netlify-honeypot="company-url">
+<input type="hidden" name="form-name" value="claim-listing">
+<p class="hp"><label>Leave empty <input name="company-url" tabindex="-1" autocomplete="off"></label></p>
+<label class="f" for="c-company">Company name</label><input id="c-company" name="company" autocomplete="organization" required>
+<div class="two">
+<div><label class="f" for="c-name">Your name</label><input id="c-name" name="contact-name" autocomplete="name" required></div>
+<div><label class="f" for="c-phone">Phone</label><input id="c-phone" name="phone" type="tel" autocomplete="tel"></div>
+</div>
+<label class="f" for="c-email">Email</label><input id="c-email" name="email" type="email" autocomplete="email" required>
+<label class="f" for="c-site">Website (optional)</label><input id="c-site" name="website" type="url" placeholder="https://">
+<fieldset><legend>Services you offer</legend><div class="checks">
+${['Termites','Rodents','Bed bugs','Mosquitoes','Ants','Roaches','Scorpions and spiders','Wildlife'].map(s=>`<label><input type="checkbox" name="services" value="${s}"> ${s}</label>`).join('')}
+</div></fieldset>
+<label class="f" for="c-areas">Cities you serve</label><input id="c-areas" name="areas" placeholder="Fort Worth, Keller, Benbrook">
+<label class="f" for="c-notes">Anything to add or update?</label><textarea id="c-notes" name="notes" rows="3"></textarea>
+<button class="btn" type="submit">Send listing details</button>
+</form></div>
+</div></section>` + foot;
+
+files['privacy.html'] = head('Privacy | FW Pest Pros','How FW Pest Pros collects and uses the information you send us.','/privacy') + `
+<section class="page-hero on-dark"><div class="wrap"><h1 class="display">Privacy</h1><p>Plain language on what we collect and what we do with it. Last updated December 2026.</p></div></section>
+<section class="band"><div class="wrap legal">
+<h2>What we collect</h2><p>When you send a quote request, we collect what you type into the form: the pest problem, your ZIP code, timing, name, phone, email and any details you add. Pest control companies that use the listing form send us their business and contact details.</p>
+<h2>How we use it</h2><ul><li>To pass your request to a few local pest control companies so they can contact you about a quote.</li><li>To reply to you and follow up on your request.</li><li>To keep company listings accurate.</li></ul>
+<h2>Who we share it with</h2><p>We share quote requests only with pest control companies that may be able to help. Some of these companies may pay FW Pest Pros for listings or referrals. We don't sell your information to data brokers or advertisers. Forms on this site are processed by our hosting provider, Netlify.</p>
+<h2>Your choices</h2><p>To see, correct or delete the information you sent us, email <a href="mailto:${EMAIL}">${EMAIL}</a>. Companies can ask to update or remove their listing the same way.</p>
+<h2>Contact</h2><p>FW Pest Pros, Fort Worth, Texas. <a href="mailto:${EMAIL}">${EMAIL}</a></p>
+</div></section>` + foot;
+
+files['thanks.html'] = head('Request sent | FW Pest Pros','Thanks for your request.','/thanks') + `
+<section class="simple"><div><img src="/img/two-pros.png" width="517" height="359" alt=""><h1 class="display">Request sent</h1><p>Thanks. We've got your details and will pass them on. Expect a call or email soon. Questions? Write to <a href="mailto:${EMAIL}">${EMAIL}</a>.</p><a class="btn" href="/">Back to FW Pest Pros</a></div></section>` + foot;
+
+files['404.html'] = head('Page not found | FW Pest Pros','This page could not be found.','/404') + `
+<section class="simple"><div><img src="/img/two-pros.png" width="517" height="359" alt=""><h1 class="display">That page isn't here</h1><p>The link may be old or mistyped. Start from the home page, or request quotes directly.</p><a class="btn" href="/#quote">Get quotes</a></div></section>` + foot;
+
+files['robots.txt'] = 'User-agent: *\nAllow: /\nSitemap: '+SITE+'/sitemap.xml\n';
+files['sitemap.xml'] = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ['/', ...pests.map(p=>'/'+p.slug), '/for-businesses', '/privacy'].map(u=>`<url><loc>${SITE}${u}</loc></url>`).join('\n') + '\n</urlset>\n';
+
+for (const [name, text] of Object.entries(files)) fs.writeFileSync(path.join(OUT, name), text);
+console.log('built', Object.keys(files).length, 'files');
