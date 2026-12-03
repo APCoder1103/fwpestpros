@@ -4,6 +4,11 @@ const path = require('path');
 const OUT = path.join(__dirname, 'site');
 const SITE = 'https://fwpestpros.com';
 const EMAIL = 'paul@fwpestpros.com';
+const companies = JSON.parse(fs.readFileSync(path.join(__dirname, 'companies.json'), 'utf8')).sort((a, b) => a.name.localeCompare(b.name));
+const PEST_LABELS = {termites:'Termites', rodents:'Rodents', 'bed-bugs':'Bed bugs', mosquitoes:'Mosquitoes', ants:'Ants', roaches:'Roaches', 'scorpions-spiders':'Scorpions and spiders', wildlife:'Wildlife'};
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const telHref = p => 'tel:+1' + p.replace(/\D/g,'').replace(/^1/,'');
+const googleReviews = c => 'https://www.google.com/search?q=' + encodeURIComponent(c.name + ' ' + c.city + ' TX reviews');
 
 const pests = [
  {slug:'termites', name:'Termites', hint:'Mud tubes, discarded wings', intro:'Termites eat wood from the inside, so damage often goes unnoticed for a long time. North Texas homes mostly deal with subterranean termites, which live in the soil and travel up into the house.', signs:['Pencil-width mud tubes on your foundation, slab or walls','Small discarded wings near windows and doors, often after a spring swarm','Wood that sounds hollow when you tap it','Doors or windows that suddenly stick'], when:'Call for an inspection as soon as you see mud tubes or a swarm indoors. Termite work is usually not an emergency, but damage keeps adding up until it is treated.', ask:['Will you do a full inspection first, and is it free?','Do you recommend a liquid barrier or a bait system for my home, and why?','Is there a warranty, and what does renewal cost each year?','Are you licensed with the Texas Department of Agriculture?']},
@@ -137,6 +142,36 @@ label.f{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
 .perks h3{font-size:20px;margin-bottom:4px}
 .perks p{color:var(--slate)}
 .biz-pros{max-width:360px;margin-bottom:28px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:28px}
+.filters button{font:inherit;font-size:15px;font-weight:600;padding:8px 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--white);color:var(--ink);cursor:pointer}
+.filters button:hover{border-color:var(--red)}
+.filters button[aria-pressed=true]{background:var(--black);border-color:var(--black);color:var(--white)}
+.count{color:var(--slate);font-size:15px;margin-bottom:16px}
+.co-list{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.co{border:1px solid var(--line);border-radius:14px;padding:22px 22px 20px;background:var(--white);display:flex;flex-direction:column;gap:10px}
+.co h3{font-size:21px;line-height:1.2}
+.co h3 a{color:var(--ink);text-decoration:none}
+.co h3 a:hover{color:var(--red)}
+.co .where{color:var(--slate);font-size:15px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags li{list-style:none;font-size:13px;font-weight:600;background:var(--stone);border-radius:6px;padding:3px 9px}
+.co .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto;padding-top:6px}
+.btn-sm{padding:9px 14px;font-size:15px}
+.btn-outline{background:var(--white);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn-outline:hover{background:var(--stone)}
+.facts{list-style:none;border-top:3px solid var(--red);margin-bottom:24px}
+.facts li{display:grid;grid-template-columns:150px 1fr;gap:16px;padding:14px 0;border-bottom:1px solid var(--line)}
+.facts b{font-weight:700}
+.note{background:var(--stone);border-radius:12px;padding:16px 18px;font-size:15px;color:var(--slate);margin-top:20px}
+.pest-cos{list-style:none;display:grid;gap:0;border-top:1px solid var(--line);margin-bottom:14px}
+.pest-cos li{padding:12px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.pest-cos a{font-weight:700;color:var(--ink);text-decoration:none}
+.pest-cos a:hover{color:var(--red)}
+.pest-cos span{color:var(--slate);font-size:15px}
+.prose .facts li::before,.prose .tags li::before,.prose .pest-cos li::before{content:none}
+.prose .facts li{padding:14px 0}
+.prose .tags li{padding:3px 9px;border-bottom:0}
+.prose .pest-cos li{padding:12px 0}
 .simple{min-height:70vh;display:grid;place-items:center;text-align:center;padding:64px 24px}
 .simple img{max-width:280px;margin:0 auto 20px}
 .simple h1{font-size:clamp(36px,5vw,56px);margin-bottom:14px}
@@ -158,6 +193,8 @@ label.f{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
 .biz-band .btn{justify-self:start}
 .sticky{position:static}
 .pest-list{grid-template-columns:1fr}
+.co-list{grid-template-columns:1fr}
+.facts li{grid-template-columns:1fr;gap:2px}
 .steps{grid-template-columns:1fr;gap:28px}
 .foot-top{grid-template-columns:1fr 1fr}
 .site-nav a:not(.btn){display:none}
@@ -199,7 +236,7 @@ const head = (title, desc, pth) => `<!DOCTYPE html>
 <header class="site-head"><div class="wrap">
 <a class="brand" href="/"><img src="/img/logo-horizontal.png" width="575" height="180" alt="FW Pest Pros"></a>
 <nav class="site-nav" aria-label="Main">
-<a href="/#pests">Pests</a><a href="/#how">How it works</a><a href="/for-businesses">For businesses</a><a class="btn" href="/#quote">Get quotes</a>
+<a href="/companies">Companies</a><a href="/#pests">Pests</a><a href="/#how">How it works</a><a href="/for-businesses">For businesses</a><a class="btn" href="/#quote">Get quotes</a>
 </nav></div></header>
 <main id="main">`;
 
@@ -208,7 +245,7 @@ const foot = `</main>
 <div class="foot-top">
 <div><a class="foot-logo" href="/"><img src="/img/logo-dark.png" width="548" height="549" alt="FW Pest Pros"></a><p style="margin-top:14px;max-width:24em">Helping Fort Worth homeowners compare local pest control companies.</p></div>
 <div><h3>Pests</h3><ul>${pests.map(p=>`<li><a href="/${p.slug}">${p.name}</a></li>`).join('')}</ul></div>
-<div><h3>FW Pest Pros</h3><ul><li><a href="/#quote">Get quotes</a></li><li><a href="/for-businesses">For pest control companies</a></li><li><a href="/privacy">Privacy</a></li><li><a href="mailto:${EMAIL}">${EMAIL}</a></li></ul></div>
+<div><h3>FW Pest Pros</h3><ul><li><a href="/#quote">Get quotes</a></li><li><a href="/companies">Compare companies</a></li><li><a href="/for-businesses">For pest control companies</a></li><li><a href="/privacy">Privacy</a></li><li><a href="mailto:${EMAIL}">${EMAIL}</a></li></ul></div>
 </div>
 <p class="fine">FW Pest Pros is a directory and referral service, not a pest control company, and does not perform pest control work. Information on this site is for general reference. Before hiring, check each provider's license, insurance, pricing and service details directly. &copy; 2026 FW Pest Pros.</p>
 </div></footer>
@@ -307,6 +344,9 @@ for (const p of pests) {
 <p>${p.when}</p>
 <h2 class="display">What to ask before you hire</h2>
 <ul>${p.ask.map(s=>`<li>${s}</li>`).join('')}</ul>
+<h2 class="display">Fort Worth companies that treat ${p.name.toLowerCase()}</h2>
+<ul class="pest-cos">${companies.filter(c=>c.pests.includes(p.slug)).map(c=>`<li><a href="/companies/${c.slug}">${esc(c.name)}</a><span>${esc(c.city)}</span></li>`).join('')}</ul>
+<p><a href="/companies?pest=${p.slug}">Compare all ${p.name.toLowerCase()} companies</a></p>
 <h2 class="display">Other pests</h2>
 <div class="related">${others.map(o=>`<a href="/${o.slug}">${o.name}</a>`).join('')}</div>
 </div>
@@ -368,8 +408,70 @@ files['thanks.html'] = head('Request sent | FW Pest Pros','Thanks for your reque
 files['404.html'] = head('Page not found | FW Pest Pros','This page could not be found.','/404') + `
 <section class="simple"><div><img src="/img/two-pros.png" width="517" height="359" alt=""><h1 class="display">That page isn't here</h1><p>The link may be old or mistyped. Start from the home page, or request quotes directly.</p><a class="btn" href="/#quote">Get quotes</a></div></section>` + foot;
 
-files['robots.txt'] = 'User-agent: *\nAllow: /\nSitemap: '+SITE+'/sitemap.xml\n';
-files['sitemap.xml'] = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ['/', ...pests.map(p=>'/'+p.slug), '/for-businesses', '/privacy'].map(u=>`<url><loc>${SITE}${u}</loc></url>`).join('\n') + '\n</urlset>\n';
+const coCard = c => `<li class="co" data-pests="${c.pests.join(' ')}">
+<h3><a href="/companies/${c.slug}">${esc(c.name)}</a></h3>
+<p class="where">${esc(c.city)}${c.since?` · since ${esc(c.since)}`:''}</p>
+<ul class="tags">${c.pests.map(t=>`<li>${PEST_LABELS[t]}</li>`).join('')}</ul>
+<div class="actions"><a class="btn btn-sm" href="${telHref(c.phone)}">Call ${esc(c.phone)}</a><a class="btn btn-sm btn-outline" href="/companies/${c.slug}">Details</a></div>
+</li>`;
 
+files['companies.html'] = head('Compare pest control companies in Fort Worth, TX | FW Pest Pros', `Compare ${companies.length} pest control companies serving Fort Worth: termites, rodents, bed bugs, mosquitoes, ants, roaches and more. Phone numbers, service areas and services.`, '/companies') + `
+<section class="page-hero on-dark"><div class="wrap">
+<p class="crumbs"><a href="/">Home</a> / Companies</p>
+<h1 class="display">Pest control companies serving Fort Worth</h1>
+<p>${companies.length} local and regional companies, with what they treat and where they work. Call one directly, or send one request and let companies come to you.</p>
+</div></section>
+<section class="band"><div class="wrap">
+<div class="filters" role="group" aria-label="Filter by pest"><button type="button" data-f="all" aria-pressed="true">All</button>${Object.entries(PEST_LABELS).map(([k,v])=>`<button type="button" data-f="${k}" aria-pressed="false">${v}</button>`).join('')}</div>
+<p class="count" id="count" aria-live="polite">Showing all ${companies.length} companies</p>
+<ul class="co-list" id="cos">${companies.map(coCard).join('\n')}</ul>
+<div class="note">Listings are for general reference and are not recommendations. Check each company's license, insurance and pricing before hiring. Own one of these companies? <a href="/for-businesses">Claim or update your listing</a>.</div>
+</div></section>
+<section class="biz-band on-dark"><div class="wrap">
+<div><h2 class="display">Rather not call around?</h2><p>Send one short request and local companies that handle your pest will reach out.</p></div>
+<a class="btn btn-dark" href="/#quote">Get free quotes</a>
+</div></section>
+<script>
+(function(){var btns=document.querySelectorAll('.filters button'),cards=document.querySelectorAll('#cos .co'),count=document.getElementById('count'),labels=${JSON.stringify(PEST_LABELS)};
+function apply(f){var n=0;cards.forEach(function(c){var show=f==='all'||c.dataset.pests.split(' ').indexOf(f)>-1;c.hidden=!show;if(show)n++;});btns.forEach(function(b){b.setAttribute('aria-pressed',b.dataset.f===f?'true':'false');});count.textContent=f==='all'?'Showing all '+n+' companies':n+' companies treat '+labels[f].toLowerCase();}
+btns.forEach(function(b){b.addEventListener('click',function(){apply(b.dataset.f);try{history.replaceState(null,'',b.dataset.f==='all'?'/companies':'/companies?pest='+b.dataset.f);}catch(e){}});});
+var q=new URLSearchParams(location.search).get('pest');if(q&&labels[q])apply(q);})();
+</script>` + foot;
+
+for (const c of companies) {
+  const related = companies.filter(o => o.slug !== c.slug && o.pests.some(t => c.pests.includes(t))).slice(0, 4);
+  const ld = {"@context":"https://schema.org","@type":"PestControlService","name":c.name,"telephone":c.phone,"url":c.website,"areaServed":c.areas,"address":c.address};
+  files['companies/' + c.slug + '.html'] = head(`${c.name}: pest control in ${c.city}, TX | FW Pest Pros`, `${c.name} in ${c.city}, TX. Phone ${c.phone}. Treats ${c.pests.map(t=>PEST_LABELS[t].toLowerCase()).join(', ')}. Service area, website and how to request a quote.`, '/companies/' + c.slug) + `
+<section class="page-hero on-dark"><div class="wrap">
+<p class="crumbs"><a href="/">Home</a> / <a href="/companies">Companies</a> / ${esc(c.name)}</p>
+<h1 class="display">${esc(c.name)}</h1>
+<p>${esc(c.about)}</p>
+</div></section>
+<section class="band"><div class="wrap article">
+<div class="prose">
+<ul class="facts">
+<li><b>Phone</b><span><a href="${telHref(c.phone)}">${esc(c.phone)}</a></span></li>
+<li><b>Website</b><span><a href="${esc(c.website)}" rel="nofollow noopener" target="_blank">${esc(c.website.replace(/^https?:\/\/(www\.)?/,'').replace(/\/$/,''))}</a></span></li>
+<li><b>Location</b><span>${esc(c.address)}</span></li>
+<li><b>Service area</b><span>${esc(c.areas)}</span></li>
+${c.since?`<li><b>In business since</b><span>${esc(c.since)}</span></li>`:''}
+<li><b>Reviews</b><span><a href="${googleReviews(c)}" rel="nofollow noopener" target="_blank">See reviews on Google</a></span></li>
+</ul>
+<h2 class="display">What they treat</h2>
+<ul class="tags" style="margin-bottom:24px">${c.pests.map(t=>`<li>${PEST_LABELS[t]}</li>`).join('')}</ul>
+<h2 class="display">Similar companies</h2>
+<ul class="pest-cos">${related.map(o=>`<li><a href="/companies/${o.slug}">${esc(o.name)}</a><span>${esc(o.city)}</span></li>`).join('')}</ul>
+<p><a href="/companies">See all ${companies.length} companies</a></p>
+<div class="note">Details come from the company's own website and may change. Check licensing, insurance and pricing directly before hiring. Is this your company? <a href="/for-businesses">Claim or update this listing</a>.</div>
+</div>
+<div class="sticky">${quoteForm('', 'co-' + c.slug, true)}</div>
+</div></section>
+<script type="application/ld+json">${JSON.stringify(ld)}</script>` + foot;
+}
+
+files['robots.txt'] = 'User-agent: *\nAllow: /\nSitemap: '+SITE+'/sitemap.xml\n';
+files['sitemap.xml'] = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ['/', ...pests.map(p=>'/'+p.slug), '/companies', ...companies.map(c=>'/companies/'+c.slug), '/for-businesses', '/privacy'].map(u=>`<url><loc>${SITE}${u}</loc></url>`).join('\n') + '\n</urlset>\n';
+
+fs.mkdirSync(path.join(OUT, 'companies'), {recursive: true});
 for (const [name, text] of Object.entries(files)) fs.writeFileSync(path.join(OUT, name), text);
 console.log('built', Object.keys(files).length, 'files');
