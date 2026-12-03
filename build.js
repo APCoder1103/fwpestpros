@@ -8,6 +8,7 @@ const companies = JSON.parse(fs.readFileSync(path.join(__dirname, 'companies.jso
 const PEST_LABELS = {termites:'Termites', rodents:'Rodents', 'bed-bugs':'Bed bugs', mosquitoes:'Mosquitoes', ants:'Ants', roaches:'Roaches', 'scorpions-spiders':'Scorpions and spiders', wildlife:'Wildlife'};
 const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const telHref = p => 'tel:+1' + p.replace(/\D/g,'').replace(/^1/,'');
+const tagList = c => c.pests.length ? c.pests.map(t=>`<li>${PEST_LABELS[t]}</li>`).join('') : '<li>General pest control</li>';
 const googleReviews = c => 'https://www.google.com/search?q=' + encodeURIComponent(c.name + ' ' + c.city + ' TX reviews');
 
 const pests = [
@@ -411,7 +412,7 @@ files['404.html'] = head('Page not found | FW Pest Pros','This page could not be
 const coCard = c => `<li class="co" data-pests="${c.pests.join(' ')}">
 <h3><a href="/companies/${c.slug}">${esc(c.name)}</a></h3>
 <p class="where">${esc(c.city)}${c.since?` · since ${esc(c.since)}`:''}</p>
-<ul class="tags">${c.pests.map(t=>`<li>${PEST_LABELS[t]}</li>`).join('')}</ul>
+<ul class="tags">${tagList(c)}</ul>
 <div class="actions"><a class="btn btn-sm" href="${telHref(c.phone)}">Call ${esc(c.phone)}</a><a class="btn btn-sm btn-outline" href="/companies/${c.slug}">Details</a></div>
 </li>`;
 
@@ -439,9 +440,9 @@ var q=new URLSearchParams(location.search).get('pest');if(q&&labels[q])apply(q);
 </script>` + foot;
 
 for (const c of companies) {
-  const related = companies.filter(o => o.slug !== c.slug && o.pests.some(t => c.pests.includes(t))).slice(0, 4);
-  const ld = {"@context":"https://schema.org","@type":"PestControlService","name":c.name,"telephone":c.phone,"url":c.website,"areaServed":c.areas,"address":c.address};
-  files['companies/' + c.slug + '.html'] = head(`${c.name}: pest control in ${c.city}, TX | FW Pest Pros`, `${c.name} in ${c.city}, TX. Phone ${c.phone}. Treats ${c.pests.map(t=>PEST_LABELS[t].toLowerCase()).join(', ')}. Service area, website and how to request a quote.`, '/companies/' + c.slug) + `
+  const related = (c.pests.length ? companies.filter(o => o.slug !== c.slug && o.pests.some(t => c.pests.includes(t))) : companies.filter(o => o.slug !== c.slug && o.city === c.city)).slice(0, 4);
+  const ld = {"@context":"https://schema.org","@type":"PestControlService","name":c.name,"telephone":c.phone,"url":c.website||undefined,"areaServed":c.areas,"address":c.address};
+  files['companies/' + c.slug + '.html'] = head(`${c.name}: pest control in ${c.city}, TX | FW Pest Pros`, `${c.name} in ${c.city}, TX. Phone ${c.phone}. ${c.pests.length?`Treats ${c.pests.map(t=>PEST_LABELS[t].toLowerCase()).join(', ')}.`:'General pest control.'} Service area, website and how to request a quote.`, '/companies/' + c.slug) + `
 <section class="page-hero on-dark"><div class="wrap">
 <p class="crumbs"><a href="/">Home</a> / <a href="/companies">Companies</a> / ${esc(c.name)}</p>
 <h1 class="display">${esc(c.name)}</h1>
@@ -451,14 +452,14 @@ for (const c of companies) {
 <div class="prose">
 <ul class="facts">
 <li><b>Phone</b><span><a href="${telHref(c.phone)}">${esc(c.phone)}</a></span></li>
-<li><b>Website</b><span><a href="${esc(c.website)}" rel="nofollow noopener" target="_blank">${esc(c.website.replace(/^https?:\/\/(www\.)?/,'').replace(/\/$/,''))}</a></span></li>
+${c.website?`<li><b>Website</b><span><a href="${esc(c.website)}" rel="nofollow noopener" target="_blank">${esc(c.website.replace(/^https?:\/\/(www\.)?/,'').replace(/\/$/,''))}</a></span></li>`:''}
 <li><b>Location</b><span>${esc(c.address)}</span></li>
 <li><b>Service area</b><span>${esc(c.areas)}</span></li>
 ${c.since?`<li><b>In business since</b><span>${esc(c.since)}</span></li>`:''}
 <li><b>Reviews</b><span><a href="${googleReviews(c)}" rel="nofollow noopener" target="_blank">See reviews on Google</a></span></li>
 </ul>
 <h2 class="display">What they treat</h2>
-<ul class="tags" style="margin-bottom:24px">${c.pests.map(t=>`<li>${PEST_LABELS[t]}</li>`).join('')}</ul>
+<ul class="tags" style="margin-bottom:24px">${tagList(c)}</ul>
 <h2 class="display">Similar companies</h2>
 <ul class="pest-cos">${related.map(o=>`<li><a href="/companies/${o.slug}">${esc(o.name)}</a><span>${esc(o.city)}</span></li>`).join('')}</ul>
 <p><a href="/companies">See all ${companies.length} companies</a></p>
