@@ -1,0 +1,251 @@
+[
+ {
+  "slug": "arlington",
+  "name": "Arlington",
+  "near": [
+   "grand-prairie",
+   "mansfield",
+   "bedford",
+   "euless",
+   "crowley"
+  ],
+  "intro": "Arlington sits between Fort Worth and Dallas, with Lake Arlington on its west side and the Trinity River and River Legacy Park along its north edge.",
+  "notes": [
+   "Homes near Lake Arlington, Johnson Creek and the Trinity River bottoms can see heavy mosquito pressure from spring through fall. Empty standing water weekly, and ask about a regular yard treatment plan.",
+   "Arlington has a lot of apartments and rental homes. Roaches and bed bugs can spread between units, so ask whether the company works with landlords and includes follow-up visits.",
+   "Subterranean termites are active across North Texas. Spring swarms of winged termites indoors are the most common first sign."
+  ]
+ },
+ {
+  "slug": "mansfield",
+  "name": "Mansfield",
+  "near": [
+   "arlington",
+   "crowley",
+   "burleson",
+   "kennedale"
+  ],
+  "intro": "Mansfield spreads across Tarrant, Johnson and Ellis counties on the south side of the metroplex, with many newer neighborhoods.",
+  "notes": [
+   "New construction stirs up soil, and fire ants move in fast on new lawns. Treat mounds early before kids and pets are outside.",
+   "If your home is fairly new, ask the builder whether it had a termite pre-treatment and when that warranty ends. A pest company can inspect and quote a renewal.",
+   "Because Mansfield crosses three counties, mention your ZIP code when you call so the company can confirm it covers your street."
+  ]
+ },
+ {
+  "slug": "north-richland-hills",
+  "name": "North Richland Hills",
+  "near": [
+   "haltom-city",
+   "watauga",
+   "hurst",
+   "keller"
+  ],
+  "intro": "North Richland Hills is a Northeast Tarrant County city between Fort Worth and the Hurst-Euless-Bedford area.",
+  "notes": [
+   "Creek greenbelts and parks bring mosquitoes into nearby yards in warm months. Tip out planters, birdbaths and gutters after rain.",
+   "Mice and rats move into garages and attics as the weather cools in the fall. Sealing gaps around pipes and garage doors helps keep them out.",
+   "Ants are a year-round complaint: fire ants in yards and small sugar ants trailing into kitchens after rain."
+  ]
+ },
+ {
+  "slug": "keller",
+  "name": "Keller",
+  "near": [
+   "southlake",
+   "watauga",
+   "north-richland-hills",
+   "colleyville",
+   "saginaw"
+  ],
+  "intro": "Keller is a Northeast Tarrant County city with large lots, mature trees and the Big Bear Creek greenbelt.",
+  "notes": [
+   "Wooded lots give squirrels, raccoons and rats a path onto roofs and into attics. Trim branches back from the roofline.",
+   "Mature trees and landscape beds hold moisture, which draws termites and ants close to the foundation. Keep mulch a few inches away from the slab.",
+   "Scorpions and spiders like rock borders, woodpiles and leaf litter. Move firewood away from the house and wear gloves when you clear beds."
+  ]
+ },
+ {
+  "slug": "southlake",
+  "name": "Southlake",
+  "near": [
+   "keller",
+   "colleyville",
+   "grapevine"
+  ],
+  "intro": "Southlake sits on the south shore of Lake Grapevine in Northeast Tarrant County, with large homes, wooded lots and parks along the water.",
+  "notes": [
+   "Homes near Lake Grapevine and its parks can see more mosquitoes in summer. Ask about a recurring yard treatment if evenings outside are getting hard.",
+   "Large homes with irrigated landscaping give ants and termites steady moisture. Ask for a full inspection, including the attic and garage.",
+   "Wildlife such as raccoons and squirrels is common on wooded lots. Look for a company that both removes animals and seals entry points."
+  ]
+ },
+ {
+  "slug": "hurst",
+  "name": "Hurst",
+  "near": [
+   "euless",
+   "bedford",
+   "north-richland-hills",
+   "haltom-city"
+  ],
+  "intro": "Hurst is one of the three Hurst-Euless-Bedford cities in Northeast Tarrant County.",
+  "notes": [
+   "Many Hurst neighborhoods are older, and older homes have more gaps where mice, rats and roaches get in. Ask whether the company seals entry points, not just treats.",
+   "Subterranean termites are active across North Texas. Mud tubes on the foundation or discarded wings near windows are the signs to watch for.",
+   "Fire ants are a yard problem from spring into fall. Treat mounds near play areas, sidewalks and AC units."
+  ]
+ },
+ {
+  "slug": "euless",
+  "name": "Euless",
+  "near": [
+   "bedford",
+   "hurst",
+   "grapevine",
+   "arlington"
+  ],
+  "intro": "Euless is a Hurst-Euless-Bedford city on the west edge of DFW Airport, with a mix of older neighborhoods, newer homes and apartments.",
+  "notes": [
+   "Apartments and townhomes can share roach and bed bug problems between units. Ask whether the company handles multi-unit buildings.",
+   "Mosquitoes breed in standing water in gutters, buckets and low spots in the yard. Clear it out after every rain.",
+   "Rodents look for warm shelter in garages and attics in the fall and winter. Check for droppings and gnawed food packaging."
+  ]
+ },
+ {
+  "slug": "bedford",
+  "name": "Bedford",
+  "near": [
+   "hurst",
+   "euless",
+   "colleyville",
+   "north-richland-hills"
+  ],
+  "intro": "Bedford is the middle of the three Hurst-Euless-Bedford cities in Northeast Tarrant County, a mostly residential city with tree-lined neighborhoods.",
+  "notes": [
+   "Mature trees give squirrels and rats an easy path to the roof. Trim branches and check soffits and roof vents for gaps.",
+   "Subterranean termites are active across North Texas. Ask about an annual inspection, especially for older homes.",
+   "Fire ants and small indoor ants are the most common ant calls. The treatment depends on the type, so ask which ant you have."
+  ]
+ },
+ {
+  "slug": "haltom-city",
+  "name": "Haltom City",
+  "near": [
+   "north-richland-hills",
+   "watauga",
+   "hurst"
+  ],
+  "intro": "Haltom City borders Fort Worth on its northeast side, with Big Fossil Creek running through town.",
+  "notes": [
+   "Homes near Big Fossil Creek and other drainage areas can see more mosquitoes and rodents. Keep grass short and woodpiles off the ground.",
+   "Older homes and rentals are more likely to have roaches. Gel bait plus sealing cracks usually works better than spray alone.",
+   "Ask any company you call whether it treats both inside and outside, and how many follow-up visits are included."
+  ]
+ },
+ {
+  "slug": "saginaw",
+  "name": "Saginaw",
+  "near": [
+   "keller",
+   "watauga",
+   "azle"
+  ],
+  "intro": "Saginaw is a fast-growing city on Fort Worth's north side, near the Alliance area, with many newer subdivisions.",
+  "notes": [
+   "New subdivisions next to open fields see mice and rats move in as land is cleared. Seal gaps around garage doors and utility lines.",
+   "Fire ants spread quickly in new lawns. Treat early in the spring before mounds multiply.",
+   "Newer homes may still be under a builder's termite pre-treatment warranty. Find out when it ends before deciding on a termite plan."
+  ]
+ },
+ {
+  "slug": "benbrook",
+  "name": "Benbrook",
+  "near": [
+   "crowley",
+   "azle"
+  ],
+  "intro": "Benbrook is on Fort Worth's southwest side, next to Benbrook Lake and its parks and trails.",
+  "notes": [
+   "Homes near Benbrook Lake and the Clear Fork of the Trinity can see more mosquitoes in warm months. Ask about a recurring yard plan.",
+   "Open land and wooded areas around town bring scorpions, spiders and rodents close to homes. Keep brush and woodpiles away from the house.",
+   "Subterranean termites are active across North Texas. An annual inspection catches damage early."
+  ]
+ },
+ {
+  "slug": "crowley",
+  "name": "Crowley",
+  "near": [
+   "benbrook",
+   "mansfield",
+   "burleson"
+  ],
+  "intro": "Crowley is a growing city just south of Fort Worth, between Fort Worth and Burleson.",
+  "notes": [
+   "New construction and open land nearby mean fire ants and rodents are common. Treat mounds early and seal entry points before winter.",
+   "Newer homes may still have a builder's termite pre-treatment warranty. Ask when it ends.",
+   "Mosquitoes breed in standing water in gutters, planters and low yard spots. Clear it after rain."
+  ]
+ },
+ {
+  "slug": "colleyville",
+  "name": "Colleyville",
+  "near": [
+   "southlake",
+   "grapevine",
+   "keller",
+   "bedford"
+  ],
+  "intro": "Colleyville sits between Grapevine, Southlake and Keller in Northeast Tarrant County, known for large lots and mature trees.",
+  "notes": [
+   "Large wooded lots bring squirrels, raccoons and other wildlife close to the house. Look for a company that removes animals and seals entry points.",
+   "Landscape beds, irrigation and big trees keep soil damp near the foundation, which termites and ants like. Keep mulch pulled back from the slab.",
+   "Mosquitoes rest in shady, damp parts of the yard during the day. A yard treatment plan can help in summer."
+  ]
+ },
+ {
+  "slug": "grapevine",
+  "name": "Grapevine",
+  "near": [
+   "southlake",
+   "colleyville",
+   "euless"
+  ],
+  "intro": "Grapevine sits on Lake Grapevine next to DFW Airport, with a historic downtown.",
+  "notes": [
+   "Homes near Lake Grapevine and its parks can see heavy mosquito pressure in summer. Empty standing water weekly and ask about yard treatments.",
+   "Older homes near the historic downtown can have more gaps where rodents and roaches get in. Ask whether the company seals entry points.",
+   "Subterranean termites are active across North Texas. Spring swarms indoors are the most common first sign."
+  ]
+ },
+ {
+  "slug": "watauga",
+  "name": "Watauga",
+  "near": [
+   "north-richland-hills",
+   "keller",
+   "haltom-city",
+   "saginaw"
+  ],
+  "intro": "Watauga is a mostly residential city surrounded by Fort Worth, North Richland Hills, Keller and Haltom City.",
+  "notes": [
+   "Fire ants and small indoor ants are the most common ant problems. Ask which type you have, since the treatment differs.",
+   "Mice and rats look for warm spots in garages and attics in the fall. Seal gaps around pipes and doors.",
+   "Roaches move in from outside during hot, dry spells. Gel bait plus sealing cracks usually works better than spray alone."
+  ]
+ },
+ {
+  "slug": "azle",
+  "name": "Azle",
+  "near": [
+   "saginaw",
+   "benbrook"
+  ],
+  "intro": "Azle is northwest of Fort Worth, crossing the Tarrant and Parker county line near Eagle Mountain Lake.",
+  "notes": [
+   "Rural lots and open land bring rodents, scorpions and wildlife close to homes. Keep brush and woodpiles away from the house.",
+   "Homes near Eagle Mountain Lake and creeks can see more mosquitoes in warm months.",
+   "Because Azle crosses two counties, mention your ZIP code when you call so the company can confirm it covers your area."
+  ]
+ }
+]

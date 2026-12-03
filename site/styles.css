@@ -157,7 +157,10 @@ label.f{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
 .legal p,.legal li{color:#2E2E2E;margin-bottom:10px}
 .legal ul{padding-left:20px}
 .site-foot{background:var(--black);color:#B5B5B5;padding:56px 0 36px;font-size:15px;border-top:4px solid var(--red)}
-.foot-top{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:40px;margin-bottom:36px}
+.foot-top{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:40px;margin-bottom:36px}
+.pest-cos span a.tel{color:inherit;font-weight:600;text-decoration:none;white-space:nowrap}
+.pest-cos span a.tel:hover{color:var(--red)}
+.prose .pest-cos b{font-weight:700}
 .foot-logo img{width:150px;height:auto}
 .site-foot h3{color:var(--white);font-size:15px;margin-bottom:10px}
 .site-foot ul{list-style:none;display:grid;gap:6px}
