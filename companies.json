@@ -756,38 +756,6 @@
   "servesFW": true
  },
  {
-  "slug": "bob-s-best-termite-pest-control",
-  "name": "Bob's Best Termite & Pest Control",
-  "city": "Fort Worth",
-  "address": "10116 Burtrum Dr, Fort Worth, TX 76177",
-  "phone": "(817) 379-6003",
-  "website": "https://www.bobsbesttermite.com/",
-  "since": "1987",
-  "pests": [
-   "termites"
-  ],
-  "about": "Fort Worth termite and pest company in business since 1987.",
-  "areas": "Fort Worth area",
-  "source": "https://www.bbb.org/us/tx/fort-worth/profile/pest-control/bobs-best-termite-pest-control-0825-93070015",
-  "batch": 2,
-  "servesFW": true
- },
- {
-  "slug": "a-bait-pest-control-service",
-  "name": "A Bait Pest Control Service",
-  "city": "Fort Worth",
-  "address": "5111 White Settlement Rd, Fort Worth, TX 76114",
-  "phone": "(817) 732-5931",
-  "website": "https://www.facebook.com/pages/A-Bait-Pest-Control-Services/104334276298810",
-  "since": "",
-  "pests": [],
-  "about": "Long-running Fort Worth pest control service on White Settlement Road.",
-  "areas": "Fort Worth area",
-  "source": "https://www.bbb.org/us/tx/fort-worth/profile/pest-control/a-bait-pest-control-service-0825-89080003",
-  "batch": 2,
-  "servesFW": true
- },
- {
   "slug": "a-and-r-pest-control",
   "name": "A and R Pest Control",
   "city": "Fort Worth",
@@ -924,9 +892,9 @@
  {
   "slug": "gogo-gecko-pest-control",
   "name": "GoGo Gecko Pest Control",
-  "city": "Fort Worth",
-  "address": "5001 North Fwy, Ste 115, Fort Worth, TX 76106",
-  "phone": "(817) 646-8865",
+  "city": "Irving",
+  "address": "Irving, TX",
+  "phone": "(972) 899-9249",
   "website": "https://gogogecko.com/",
   "since": "2013",
   "pests": [
@@ -934,11 +902,11 @@
    "mosquitoes",
    "roaches"
   ],
-  "about": "Fort Worth company since 2013: pest and termite control, mosquitoes, roaches, wasps and lawn care.",
-  "areas": "Fort Worth area",
+  "about": "DFW company since 2013: pest and termite control, mosquitoes, roaches, wasps and lawn care.",
+  "areas": "Based in Irving. Ask whether they cover your part of Fort Worth.",
   "source": "https://www.bbb.org/us/tx/fort-worth/profile/pest-control/gogo-gecko-pest-control-0825-1000246522",
   "batch": 2,
-  "servesFW": true
+  "servesFW": false
  },
  {
   "slug": "alpha-and-omega-pest-control",
@@ -959,29 +927,6 @@
   "servesFW": false
  },
  {
-  "slug": "true-solutions",
-  "name": "True Solutions",
-  "city": "Burleson",
-  "address": "Burleson, TX",
-  "phone": "(682) 384-2510",
-  "website": "https://truesolutions4u.com",
-  "since": "2024",
-  "pests": [
-   "termites",
-   "wildlife",
-   "bed-bugs",
-   "mosquitoes",
-   "rodents",
-   "roaches",
-   "ants"
-  ],
-  "about": "Burleson company: termites, bed bugs, mosquitoes, rodents, roaches, ants and animal removal.",
-  "areas": "Based in Burleson. Ask whether they cover your part of Fort Worth.",
-  "source": "https://www.bbb.org/us/tx/burleson/profile/pest-control/true-solutions-0825-1000257348",
-  "batch": 2,
-  "servesFW": false
- },
- {
   "slug": "critter-call-pest-control",
   "name": "Critter Call Pest Control",
   "city": "Crowley",
@@ -994,40 +939,23 @@
    "rodents"
   ],
   "about": "Crowley company: pest control, mosquitoes and rodents.",
-  "areas": "Based in Crowley. Ask whether they cover your part of Fort Worth.",
+  "areas": "Fort Worth and nearby communities",
   "source": "https://www.bbb.org/us/tx/crowley/profile/pest-control/critter-call-pest-control-0825-1000261809",
   "batch": 2,
-  "servesFW": false
+  "servesFW": true
  },
  {
   "slug": "pest-away",
   "name": "Pest Away",
   "city": "Fort Worth",
   "address": "Fort Worth, TX 76123",
-  "phone": "(682) 430-5978",
+  "phone": "(682) 350-6180",
   "website": "https://pestsawaysolutions.com",
   "since": "2022",
   "pests": [],
   "about": "South Fort Worth pest control company.",
-  "areas": "Fort Worth area",
+  "areas": "Fort Worth and the DFW area",
   "source": "https://www.bbb.org/us/tx/fort-worth/profile/pest-control/pest-away-llc--0825-1000261718",
-  "batch": 2,
-  "servesFW": true
- },
- {
-  "slug": "best-pest-control",
-  "name": "Best Pest Control",
-  "city": "Fort Worth",
-  "address": "7501 Kings Trl, Fort Worth, TX 76133",
-  "phone": "(817) 695-7766",
-  "website": "https://www.facebook.com/bestpestftw",
-  "since": "1981",
-  "pests": [
-   "termites"
-  ],
-  "about": "Fort Worth pest and termite company in business since 1981.",
-  "areas": "Fort Worth area",
-  "source": "https://www.bbb.org/us/tx/fort-worth/profile/pest-control/best-pest-control-llc-0825-97040033",
   "batch": 2,
   "servesFW": true
  },
@@ -1067,34 +995,17 @@
    "termites"
   ],
   "about": "Azle company since 2001: home and commercial pest control, termites, ants and stinging insects, plus lawn care.",
-  "areas": "Based in Azle. Ask whether they cover your part of Fort Worth.",
+  "areas": "Fort Worth and Tarrant County",
   "source": "https://www.bbb.org/us/tx/azle/profile/pest-control/longhorn-termite-and-pest-control-inc-0825-235960332",
   "batch": 2,
-  "servesFW": false
- },
- {
-  "slug": "willie-g-s-pest-control",
-  "name": "Willie G's Pest Control",
-  "city": "Azle",
-  "address": "1200 NW Parkway Hwy 199, Azle, TX 76020",
-  "phone": "(682) 226-4620",
-  "website": "",
-  "since": "2018",
-  "pests": [
-   "wildlife"
-  ],
-  "about": "Azle company since 2018: pest control, bee removal and wildlife removal.",
-  "areas": "Based in Azle. Ask whether they cover your part of Fort Worth.",
-  "source": "https://www.bbb.org/us/tx/azle/profile/pest-control/willie-gs-pest-control-0825-1000166160",
-  "batch": 2,
-  "servesFW": false
+  "servesFW": true
  },
  {
   "slug": "classic-pest-control-operators",
   "name": "Classic Pest Control Operators",
-  "city": "Azle",
-  "address": "Azle, TX",
-  "phone": "(817) 444-0371",
+  "city": "Springtown",
+  "address": "Springtown, TX",
+  "phone": "(682) 516-3488",
   "website": "https://www.classicpco.com",
   "since": "2003",
   "pests": [
@@ -1103,11 +1014,11 @@
    "rodents",
    "termites"
   ],
-  "about": "Azle company since 2003: bed bugs, roaches, rodents and termite control and prevention.",
-  "areas": "Based in Azle. Ask whether they cover your part of Fort Worth.",
+  "about": "Springtown company since 2003: bed bugs, roaches, rodents and termite control and prevention.",
+  "areas": "Fort Worth and Parker and Tarrant county areas",
   "source": "https://www.bbb.org/us/tx/azle/profile/pest-control/classic-pest-control-operators-inc-0825-235966701",
   "batch": 2,
-  "servesFW": false
+  "servesFW": true
  },
  {
   "slug": "all-american-pest-management",
@@ -1134,7 +1045,7 @@
   "name": "Hawx Pest Control",
   "city": "Grand Prairie",
   "address": "2604 W Marshall Dr, Ste 104, Grand Prairie, TX 75051",
-  "phone": "(214) 785-0065",
+  "phone": "(855) 739-0061",
   "website": "https://hawxpestcontrol.com",
   "since": "2013",
   "pests": [
@@ -1155,7 +1066,7 @@
   "name": "Alta Pest Control",
   "city": "Grand Prairie",
   "address": "2100 N State Hwy 360, Ste 1501, Grand Prairie, TX 75050",
-  "phone": "(214) 225-0661",
+  "phone": "(866) 201-7787",
   "website": "https://www.altapestcontrol.com/",
   "since": "2013",
   "pests": [
@@ -1179,7 +1090,7 @@
   "name": "IntelliPEST",
   "city": "Grapevine",
   "address": "Grapevine, TX",
-  "phone": "(817) 876-8259",
+  "phone": "(682) 380-8238",
   "website": "https://www.intellipestpros.com",
   "since": "2024",
   "pests": [
@@ -1188,9 +1099,9 @@
    "termites"
   ],
   "about": "Grapevine company: pest, termite, bed bug, rodent and bird control.",
-  "areas": "Based in Grapevine. Ask whether they cover your part of Fort Worth.",
+  "areas": "Grapevine, Fort Worth and nearby cities",
   "source": "https://www.bbb.org/us/tx/grapevine/profile/pest-control/intellipest-llc-0825-1000239688",
   "batch": 2,
-  "servesFW": false
+  "servesFW": true
  }
 ]
