@@ -20,7 +20,27 @@ const pests = [
  {slug:'roaches', name:'Roaches', hint:'Droppings, seen at night', intro:'Roaches hide in warm, damp spots like kitchens, bathrooms and garages. Seeing one in daylight often means there are many more out of sight.', signs:['Roaches seen at night or in daylight in the kitchen or bathroom','Droppings that look like ground pepper in cabinets and drawers','A musty, oily smell in closed spaces','Egg cases behind appliances or in cabinet corners'], when:'Call if you see roaches regularly or find droppings. Indoor roach problems rarely clear up on their own.', ask:['Which kind of roach is this, and where is it coming from?','Do you use gel bait, spray, or both?','How many visits does it take?','Is it safe to use the kitchen after treatment?']}
 ];
 const formPests = [...pests.map(p=>({v:p.name,h:p.hint})),{v:'Scorpions or spiders',h:'Seen indoors or outside'},{v:'Something else',h:'Or not sure yet'}];
-const areas = ['Fort Worth','Arlington','Keller','North Richland Hills','Haltom City','Saginaw','Benbrook','Burleson','Crowley','White Settlement','Watauga','Hurst'];
+// City centers for the home page map. Every city in companies.json needs an entry here (the build stops if one is missing).
+const CITY_COORDS = {
+ 'Fort Worth':[32.7555,-97.3308], 'Arlington':[32.7357,-97.1081], 'North Richland Hills':[32.8343,-97.2289],
+ 'Grand Prairie':[32.7460,-96.9978], 'Southlake':[32.9412,-97.1342], 'Haltom City':[32.7996,-97.2692],
+ 'Hurst':[32.8235,-97.1706], 'Irving':[32.8140,-96.9489], 'Watauga':[32.8579,-97.2547],
+ 'Weatherford':[32.7593,-97.7972], 'Euless':[32.8371,-97.0820], 'Carrollton':[32.9756,-96.8900],
+ 'Frisco':[33.1507,-96.8236], 'Keller':[32.9346,-97.2517], 'Burleson':[32.5421,-97.3208],
+ 'Crowley':[32.5790,-97.3625], 'Azle':[32.8957,-97.5436], 'Springtown':[32.9657,-97.6834],
+ 'Grapevine':[32.9343,-97.0781], 'Saginaw':[32.8602,-97.3639], 'Benbrook':[32.6732,-97.4606],
+ 'White Settlement':[32.7596,-97.4583], 'Mansfield':[32.5632,-97.1417], 'Bedford':[32.8440,-97.1431],
+ 'Colleyville':[32.8810,-97.1550], 'Richland Hills':[32.8157,-97.2281], 'Lake Worth':[32.8049,-97.4450],
+ 'Kennedale':[32.6468,-97.2259], 'Everman':[32.6310,-97.2892], 'Forest Hill':[32.6721,-97.2689],
+ 'Dallas':[32.7767,-96.7970], 'Denton':[33.2148,-97.1331], 'Cleburne':[32.3476,-97.3867],
+ 'Granbury':[32.4421,-97.7942], 'Mineral Wells':[32.8085,-98.1128], 'Aledo':[32.6960,-97.6022]
+};
+const cityGroups = Object.entries(companies.reduce((m, c) => ((m[c.city] = m[c.city] || []).push(c), m), {}))
+  .map(([city, list]) => {
+    if (!CITY_COORDS[city]) throw new Error(`Add map coordinates for "${city}" to CITY_COORDS in build.js`);
+    return {city, ll: CITY_COORDS[city], cos: list.map(c => ({n: c.name, s: c.slug}))};
+  })
+  .sort((a, b) => b.cos.length - a.cos.length || a.city.localeCompare(b.city));
 
 const css = `
 :root{--red:#DD151C;--red-dark:#B30F15;--black:#111111;--ink:#161616;--stone:#F5F4F2;--slate:#5C5C5C;--line:#E2DFDB;--tint:#FDECEC;--white:#FFFFFF;--on-dark:#D9D9D9}
@@ -189,7 +209,39 @@ label.f{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
 .site-foot a{color:var(--white);text-decoration:none}
 .site-foot a:hover{color:#FF6B70;text-decoration:underline}
 .fine{border-top:1px solid rgba(255,255,255,.12);padding-top:22px;font-size:13px;line-height:1.6}
+.svc-map{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 340px;background:var(--white);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 18px 50px -30px rgba(0,0,0,.35)}
+.map-canvas{min-height:520px;background:#E9E7E3;position:relative;z-index:0}
+.map-canvas .map-msg{position:absolute;inset:0;display:grid;place-items:center;color:var(--slate);font-size:15px;padding:20px;text-align:center}
+.map-side{border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0;max-height:520px}
+.map-side h3{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--slate);padding:20px 20px 10px}
+.city-list{list-style:none;display:flex;flex-wrap:wrap;gap:6px;padding:0 20px 16px;border-bottom:1px solid var(--line)}
+.city-list button{font:inherit;font-size:14px;font-weight:600;background:var(--white);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.city-list button:hover{border-color:var(--red)}
+.city-list button[aria-pressed=true]{background:var(--black);border-color:var(--black);color:var(--white)}
+.city-list button b{background:var(--red);color:var(--white);border-radius:999px;font-size:12px;min-width:20px;height:20px;display:inline-grid;place-items:center;padding:0 6px}
+.city-panel{position:absolute;right:calc(340px + 16px);bottom:34px;width:290px;max-height:330px;overflow:auto;z-index:500;background:var(--white);border-radius:14px;border-top:5px solid var(--red);box-shadow:0 14px 40px -12px rgba(0,0,0,.45);padding:16px 18px 18px}
+.city-panel[hidden]{display:none}
+.panel-x{position:absolute;top:10px;right:10px;width:32px;height:32px;border:0;border-radius:8px;background:var(--stone);color:var(--ink);font-size:22px;line-height:1;cursor:pointer}
+.panel-x:hover{background:var(--line)}
+.city-panel h4{padding-right:36px;font-size:22px;margin-bottom:2px}
+.city-panel p{color:var(--slate);font-size:15px}
+.city-panel ul{list-style:none;margin-top:12px;border-top:1px solid var(--line)}
+.city-panel li a{display:block;padding:10px 0;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}
+.city-panel li a:hover{color:var(--red)}
+.city-panel .all{display:inline-block;margin-top:14px;font-weight:700;font-size:15px}
+.map-note{color:var(--slate);font-size:14px;margin-top:14px}
+.city-pin{background:var(--red);color:var(--white);border:3px solid var(--black);border-radius:50%;display:grid!important;place-items:center;font:800 13px/1 Archivo,system-ui,sans-serif;box-shadow:0 4px 12px rgba(0,0,0,.35);transition:transform .15s}
+.city-pin.on{background:var(--black);border-color:var(--red);transform:scale(1.18)}
+.city-pin:focus-visible{outline:3px solid var(--black);outline-offset:3px}
+.leaflet-tooltip.city-tip{font:700 13px/1.2 Archivo,system-ui,sans-serif;color:var(--ink);border:0;border-radius:6px;padding:5px 9px;box-shadow:0 4px 14px rgba(0,0,0,.22)}
+.leaflet-container a.leaflet-popup-close-button{color:var(--ink)}
 @media (max-width:960px){
+.svc-map{grid-template-columns:1fr}
+.map-canvas{min-height:380px}
+.map-side{border-left:0;border-top:1px solid var(--line);max-height:none}
+.panel-x{display:none}
+.city-panel[hidden]{display:block}
+.city-panel{position:static;width:auto;max-height:none;box-shadow:none;border-radius:0;border-top:0;padding:18px 20px 20px}
 .hero-grid,.article,.hire,.biz-band .wrap{grid-template-columns:1fr}
 .biz-band .btn{justify-self:start}
 .sticky{position:static}
@@ -311,10 +363,64 @@ ${quoteForm('','home',false)}
 <li>Is there a guarantee, and what does it cover?</li>
 <li>Can I get the price and plan in writing?</li>
 </ul></div></section>
-<section class="band band-stone"><div class="wrap">
-<div class="head"><h2 class="display">Serving Fort Worth and nearby</h2><p>Don't see your city? Send a request with your ZIP code and we'll check.</p></div>
-<ul class="areas">${areas.map(a=>`<li>${a}</li>`).join('')}</ul>
+<section class="band band-stone" id="map"><div class="wrap">
+<div class="head"><h2 class="display">Where our companies are</h2><p>${companies.length} local pest control companies across ${cityGroups.length} cities in Fort Worth and nearby. Pick a city to see who's based there. Most also serve the surrounding area.</p></div>
+<div class="svc-map">
+<div class="map-canvas" id="svc-map" role="region" aria-label="Map of cities with listed pest control companies"><p class="map-msg">Loading map…</p></div>
+<div class="map-side">
+<h3>Cities</h3>
+<ul class="city-list">${cityGroups.map(g=>`<li><button type="button" data-city="${esc(g.city)}" aria-pressed="false">${esc(g.city)} <b>${g.cos.length}</b></button></li>`).join('')}</ul>
+<div class="city-panel" id="city-panel" aria-live="polite"><h4 class="display">Pick a city</h4><p>Tap a city on the map or in the list to see the companies based there.</p><a class="all" href="/companies">Browse all ${companies.length} companies</a></div>
+</div>
+</div>
+<p class="map-note">Don't see your city? Send a request with your ZIP code and we'll check who covers it.</p>
 </div></section>
+<script>window.FWP_CITIES=${JSON.stringify(cityGroups).replace(/</g,'\\u003c')};</script>
+<script>
+(function(){
+var el=document.getElementById('svc-map'),panel=document.getElementById('city-panel'),cities=window.FWP_CITIES,pins={},map,loaded=false;
+var btns=[].slice.call(document.querySelectorAll('.city-list button'));
+function escH(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function desk(){return window.matchMedia('(min-width:961px)').matches;}
+function find(name){for(var i=0;i<cities.length;i++)if(cities[i].city===name)return cities[i];}
+function select(name,fromMap){
+  var g=find(name);if(!g)return;
+  btns.forEach(function(b){b.setAttribute('aria-pressed',b.dataset.city===name?'true':'false');});
+  panel.innerHTML='<h4 class="display">'+escH(g.city)+'</h4><p>'+g.cos.length+(g.cos.length===1?' company':' companies')+' based here</p><ul>'+g.cos.map(function(c){return '<li><a href="/companies/'+encodeURIComponent(c.s)+'">'+escH(c.n)+'</a></li>';}).join('')+'</ul><a class="all" href="/companies">Browse all companies</a><button type="button" class="panel-x" aria-label="Close">&times;</button>';
+  panel.hidden=false;panel.querySelector('.panel-x').onclick=function(){panel.hidden=true;btns.forEach(function(b){b.setAttribute('aria-pressed','false');});Object.keys(pins).forEach(function(k){var e=pins[k].getElement();if(e)e.classList.remove('on');});};
+  if(map){
+    Object.keys(pins).forEach(function(k){var e=pins[k].getElement();if(e)e.classList.toggle('on',k===name);});
+    var z=Math.max(map.getZoom(),10),pt=map.project(g.ll,z);
+    if(desk())pt=pt.add([160,0]);
+    if(!fromMap||desk())map.flyTo(map.unproject(pt,z),z,{duration:.6});
+  }
+}
+btns.forEach(function(b){b.addEventListener('click',function(){select(b.dataset.city,false);});});
+function draw(){
+  el.innerHTML='';
+  var mobile=window.matchMedia('(pointer:coarse)').matches;
+  map=L.map(el,{scrollWheelZoom:false,dragging:!mobile,tap:false,zoomSnap:.25});
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:18,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'}).addTo(map);
+  var bounds=[];
+  cities.forEach(function(g){
+    var n=g.cos.length,s=Math.round(26+Math.sqrt(n)*6);
+    var m=L.marker(g.ll,{icon:L.divIcon({className:'city-pin',html:String(n),iconSize:[s,s]}),title:g.city+': '+n+(n===1?' company':' companies'),alt:g.city,riseOnHover:true,zIndexOffset:n*10}).addTo(map);
+    m.bindTooltip(escH(g.city),{direction:'top',offset:[0,-s/2],className:'city-tip'});
+    m.on('click',function(){select(g.city,true);});
+    pins[g.city]=m;bounds.push(g.ll);
+  });
+  map.fitBounds(bounds,desk()?{paddingTopLeft:[36,36],paddingBottomRight:[300,36]}:{padding:[30,30]});
+  if(mobile){map.on('click',function(){map.dragging.enable();});}
+  var cur=btns.filter(function(b){return b.getAttribute('aria-pressed')==='true';})[0];if(cur)select(cur.dataset.city,true);
+}
+function load(){
+  if(loaded)return;loaded=true;
+  var css=document.createElement('link');css.rel='stylesheet';css.href='/vendor/leaflet/leaflet.css';document.head.appendChild(css);
+  var js=document.createElement('script');js.src='/vendor/leaflet/leaflet.js';js.onload=draw;js.onerror=function(){el.innerHTML='<p class="map-msg">The map could not load. Use the city list to browse companies.</p>';};document.head.appendChild(js);
+}
+if('IntersectionObserver' in window){var io=new IntersectionObserver(function(e){if(e[0].isIntersecting){io.disconnect();load();}},{rootMargin:'400px'});io.observe(el);}else load();
+})();
+</script>
 <section class="biz-band on-dark"><div class="wrap">
 <div><h2 class="display">Own a pest control company in Fort Worth?</h2><p>Make sure homeowners see your correct details. Basic listings are free.</p></div>
 <a class="btn btn-dark" href="/for-businesses">Claim your listing</a>
