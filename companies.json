@@ -165,27 +165,6 @@
   "source": "http://jetcopest.com/services"
  },
  {
-  "slug": "urbanex-pest-control",
-  "name": "Urbanex Pest Control",
-  "city": "Fort Worth",
-  "address": "Fort Worth, TX",
-  "phone": "(629) 312-1680",
-  "website": "https://www.urbanexpro.com/",
-  "since": "",
-  "pests": [
-   "termites",
-   "rodents",
-   "bed-bugs",
-   "mosquitoes",
-   "ants",
-   "roaches",
-   "scorpions-spiders"
-  ],
-  "about": "Multi-state company with a Fort Worth service area. General pest, rodent, termite, mosquito and bed bug treatment.",
-  "areas": "Fort Worth and Dallas",
-  "source": "https://www.urbanexpro.com/"
- },
- {
   "slug": "orkin-north-richland-hills",
   "name": "Orkin North Richland Hills",
   "city": "North Richland Hills",
@@ -763,7 +742,14 @@
   "phone": "(817) 203-4454",
   "website": "https://www.arpestdfw.com/",
   "since": "2025",
-  "pests": [],
+  "pests": [
+   "termites",
+   "rodents",
+   "mosquitoes",
+   "ants",
+   "roaches",
+   "scorpions-spiders"
+  ],
   "about": "Newer Fort Worth pest control company, started in 2025.",
   "areas": "Fort Worth area",
   "source": "https://www.bbb.org/us/tx/fort-worth/profile/pest-control/a-and-r-pest-control-0825-1000257856",
@@ -778,7 +764,14 @@
   "phone": "(682) 312-5991",
   "website": "https://www.theperfectpestcontrol.com",
   "since": "",
-  "pests": [],
+  "pests": [
+   "termites",
+   "rodents",
+   "bed-bugs",
+   "mosquitoes",
+   "roaches",
+   "wildlife"
+  ],
   "about": "Fort Worth pest control company.",
   "areas": "Fort Worth area",
   "source": "https://www.bbb.org/us/tx/fort-worth/profile/pest-control/perfect-pest-control-0825-235978293",
@@ -952,7 +945,16 @@
   "phone": "(682) 350-6180",
   "website": "https://pestsawaysolutions.com",
   "since": "2022",
-  "pests": [],
+  "pests": [
+   "termites",
+   "rodents",
+   "bed-bugs",
+   "mosquitoes",
+   "ants",
+   "roaches",
+   "scorpions-spiders",
+   "wildlife"
+  ],
   "about": "South Fort Worth pest control company.",
   "areas": "Fort Worth and the DFW area",
   "source": "https://www.bbb.org/us/tx/fort-worth/profile/pest-control/pest-away-llc--0825-1000261718",
