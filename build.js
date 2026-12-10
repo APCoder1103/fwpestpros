@@ -16,11 +16,16 @@ function cityCos(city) {
   const county = rest.filter(c => !byName.includes(c) && /Tarrant/.test(c.areas));
   return {based, named: byName, county};
 }
+// City slugs each company appears under, using the same rule as the city pages.
+const coCities = Object.fromEntries(companies.map(c => [c.slug, []]));
+for (const city of cities) { const g = cityCos(city); for (const c of [...g.based, ...g.named, ...g.county]) coCities[c.slug].push(city.slug); }
 const citySlug = Object.fromEntries(cities.map(c => [c.name, c.slug]));
 const PEST_LABELS = {termites:'Termites', rodents:'Rodents', 'bed-bugs':'Bed bugs', mosquitoes:'Mosquitoes', ants:'Ants', roaches:'Roaches', 'scorpions-spiders':'Scorpions and spiders', wildlife:'Wildlife'};
 const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const telHref = p => 'tel:+1' + p.replace(/\D/g,'').replace(/^1/,'');
 const tagList = c => c.pests.length ? c.pests.map(t=>`<li>${PEST_LABELS[t]}</li>`).join('') : '<li>General pest control</li>';
+// Small stable hash, so ties in "Similar companies" vary by page instead of always going A to Z.
+const hash = s => { let h = 2166136261; for (const ch of s) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return h >>> 0; };
 const googleReviews = c => 'https://www.google.com/search?q=' + encodeURIComponent(c.name + ' ' + c.city + ' TX reviews');
 
 const pests = [
@@ -73,12 +78,16 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .brand{display:block;text-decoration:none}
 .brand img{height:74px;width:auto}
 .site-nav{display:flex;align-items:center;gap:26px}
+.nav-links{display:contents}
 .site-nav a{color:var(--ink);text-decoration:none;font-size:15px;font-weight:600}
 .site-nav a:hover{color:var(--red)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--red);color:var(--white);font:inherit;font-weight:700;font-size:16px;text-decoration:none;padding:13px 22px;border-radius:10px;border:0;cursor:pointer;transition:background .15s}
 .btn:hover{background:var(--red-dark)}
 .site-nav .btn{color:var(--white);padding:10px 18px;font-size:15px}
 .site-nav .btn:hover{color:var(--white)}
+.nav-toggle{display:none;font:inherit;font-size:15px;font-weight:700;padding:9px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--white);color:var(--ink);cursor:pointer}
+.nav-toggle:hover{border-color:var(--red)}
+.site-head{position:relative}
 .btn-dark{background:var(--black);color:var(--white)}
 .btn-dark:hover{background:#2a2a2a}
 .hero{background:var(--black);color:var(--white);padding:64px 0 80px}
@@ -179,6 +188,9 @@ label.f{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
 .filters button{font:inherit;font-size:15px;font-weight:600;padding:8px 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--white);color:var(--ink);cursor:pointer}
 .filters button:hover{border-color:var(--red)}
 .filters button[aria-pressed=true]{background:var(--black);border-color:var(--black);color:var(--white)}
+.city-filter{display:flex;align-items:center;gap:12px;margin:-12px 0 24px}
+.city-filter label{font-weight:700;font-size:15px}
+.city-filter select{font:inherit;font-size:15px;font-weight:600;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--white);color:var(--ink);max-width:100%}
 .count{color:var(--slate);font-size:15px;margin-bottom:16px}
 .co-list{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .co{border:1px solid var(--line);border-radius:14px;padding:22px 22px 20px;background:var(--white);display:flex;flex-direction:column;gap:10px}
@@ -267,8 +279,15 @@ label.f{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
 .steps{grid-template-columns:1fr;gap:28px}
 .foot-top{grid-template-columns:1fr 1fr}
 .site-nav a:not(.btn){display:none}
+.nav-toggle{display:inline-block}
+.site-nav{gap:10px}
+.site-nav.open .nav-links{display:flex}
+.nav-links{display:none;position:absolute;left:0;right:0;top:100%;z-index:50;flex-direction:column;background:var(--white);border-bottom:4px solid var(--red);box-shadow:0 12px 24px rgba(0,0,0,.12);padding:6px 24px 14px}
+.site-nav .nav-links a:not(.btn){display:block;padding:12px 0;border-bottom:1px solid var(--line);font-size:17px}
+.site-nav .nav-links a:last-child{border-bottom:0}
 }
 @media (max-width:560px){
+.site-foot{padding-bottom:96px}
 .wrap{padding:0 16px}
 .two,.checks{grid-template-columns:1fr}
 .hero{padding:44px 0 56px}
@@ -278,6 +297,12 @@ label.f{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
 .site-head .wrap{min-height:66px}
 .foot-top{grid-template-columns:1fr}
 .pest-list .go{display:none}
+.site-head .wrap{gap:10px}
+.site-nav .btn,.nav-toggle{padding:8px 11px;font-size:14px}
+.nav-links{padding:6px 16px 14px}
+}
+@media (max-width:400px){
+.brand img{height:40px}
 }`;
 
 const head = (title, desc, pth) => `<!DOCTYPE html>
@@ -305,7 +330,8 @@ const head = (title, desc, pth) => `<!DOCTYPE html>
 <header class="site-head"><div class="wrap">
 <a class="brand" href="/"><img src="/img/logo-horizontal.png" width="575" height="180" alt="FW Pest Pros"></a>
 <nav class="site-nav" aria-label="Main">
-<a href="/companies">Companies</a><a href="/pest-control">Cities</a><a href="/#pests">Pests</a><a href="/#how">How it works</a><a href="/for-businesses">For businesses</a><a class="btn" href="/#quote">Get quotes</a>
+<button type="button" class="nav-toggle" aria-expanded="false" aria-controls="nav-links">Menu</button>
+<div class="nav-links" id="nav-links"><a href="/companies">Companies</a><a href="/pest-control">Cities</a><a href="/#pests">Pests</a><a href="/#how">How it works</a><a href="/for-businesses">For businesses</a></div><a class="btn" href="/#quote">Get quotes</a>
 </nav></div></header>
 <main id="main">`;
 
@@ -319,6 +345,14 @@ const foot = `</main>
 </div>
 <p class="fine">FW Pest Pros is a directory and referral service, not a pest control company, and does not perform pest control work. Information on this site is for general reference. Before hiring, check each provider's license, insurance, pricing and service details directly. &copy; 2026 FW Pest Pros.</p>
 </div></footer>
+<script>
+(function(){var nav=document.querySelector('.site-nav'),b=nav&&nav.querySelector('.nav-toggle');if(!b)return;
+function set(o){nav.classList.toggle('open',o);b.setAttribute('aria-expanded',o?'true':'false');b.textContent=o?'Close':'Menu';}
+b.addEventListener('click',function(){set(!nav.classList.contains('open'));});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&nav.classList.contains('open')){set(false);b.focus();}});
+document.addEventListener('click',function(e){if(nav.classList.contains('open')&&!nav.contains(e.target))set(false);});
+nav.querySelectorAll('.nav-links a').forEach(function(a){a.addEventListener('click',function(){set(false);});});})();
+</script>
 </body>
 </html>`;
 
@@ -328,7 +362,7 @@ const quoteForm = (preset, page, alt) => `<div class="quote${alt?' quote-alt':''
 <form name="quote-request" method="POST" action="/thanks" data-netlify="true" netlify-honeypot="company-website">
 <input type="hidden" name="form-name" value="quote-request">
 <input type="hidden" name="page" value="${page}">
-<p class="hp"><label>Leave empty <input name="company-website" tabindex="-1" autocomplete="off"></label></p>
+<p class="hp" aria-hidden="true"><label>Leave empty <input name="company-website" tabindex="-1" autocomplete="off"></label></p>
 <fieldset><legend>What's the problem?</legend><div class="tiles">
 ${formPests.map((p,i)=>`<label class="tile"><input type="radio" name="pest" value="${p.v}"${p.v===preset?' checked':''}${i===0?' required':''}><span><b>${p.v}</b><small>${p.h}</small></span></label>`).join('\n')}
 </div></fieldset>
@@ -381,13 +415,13 @@ ${quoteForm('','home',false)}
 <li>Can I get the price and plan in writing?</li>
 </ul></div></section>
 <section class="band band-stone" id="map"><div class="wrap">
-<div class="head"><h2 class="display">Where our companies are</h2><p>${companies.length} local pest control companies across ${cityGroups.length} cities in Fort Worth and nearby. Pick a city to see who's based there. Most also serve the surrounding area.</p></div>
+<div class="head"><h2 class="display">Where our companies are based</h2><p>${companies.length} local pest control companies, based in ${cityGroups.length} cities in Fort Worth and nearby. The numbers count companies based in each city. Most also serve the surrounding area, so to see everyone who serves your city, use the <a href="/pest-control">city pages</a>.</p></div>
 <div class="svc-map">
 <div class="map-canvas" id="svc-map" role="region" aria-label="Map of cities with listed pest control companies"><p class="map-msg">Loading map…</p></div>
 <div class="map-side">
-<h3>Cities</h3>
+<h3>Based in</h3>
 <ul class="city-list">${cityGroups.map(g=>`<li><button type="button" data-city="${esc(g.city)}" aria-pressed="false">${esc(g.city)} <b>${g.cos.length}</b></button></li>`).join('')}</ul>
-<div class="city-panel" id="city-panel" aria-live="polite"><h4 class="display">Pick a city</h4><p>Tap a city on the map or in the list to see the companies based there.</p><a class="all" href="/companies">Browse all ${companies.length} companies</a></div>
+<div class="city-panel" id="city-panel" aria-live="polite"><h4 class="display">Pick a city</h4><p>Tap a city on the map or in the list to see the companies based there. <a href="/pest-control">Who serves your city</a></p><a class="all" href="/companies">Browse all ${companies.length} companies</a></div>
 </div>
 </div>
 <p class="map-note">Don't see your city? Send a request with your ZIP code and we'll check who covers it.</p>
@@ -545,7 +579,7 @@ files['for-businesses.html'] = head('For pest control companies | FW Pest Pros',
 <p class="consent" style="margin:0 0 18px;font-size:15px">We reply by email, usually within one business day.</p>
 <form name="claim-listing" method="POST" action="/thanks" data-netlify="true" netlify-honeypot="company-url">
 <input type="hidden" name="form-name" value="claim-listing">
-<p class="hp"><label>Leave empty <input name="company-url" tabindex="-1" autocomplete="off"></label></p>
+<p class="hp" aria-hidden="true"><label>Leave empty <input name="company-url" tabindex="-1" autocomplete="off"></label></p>
 <label class="f" for="c-company">Company name</label><input id="c-company" name="company" autocomplete="organization" required>
 <div class="two">
 <div><label class="f" for="c-name">Your name</label><input id="c-name" name="contact-name" autocomplete="name" required></div>
@@ -578,7 +612,7 @@ files['thanks.html'] = head('Request sent | FW Pest Pros','Thanks for your reque
 files['404.html'] = head('Page not found | FW Pest Pros','This page could not be found.','/404') + `
 <section class="simple"><div><img src="/img/two-pros.png" width="517" height="359" alt=""><h1 class="display">That page isn't here</h1><p>The link may be old or mistyped. Start from the home page, or request quotes directly.</p><a class="btn" href="/#quote">Get quotes</a></div></section>` + foot;
 
-const coCard = c => `<li class="co" data-pests="${c.pests.join(' ')}">
+const coCard = c => `<li class="co" data-pests="${c.pests.join(' ')}" data-cities="${coCities[c.slug].join(' ')}">
 <h3><a href="/companies/${c.slug}">${esc(c.name)}</a></h3>
 <p class="where">${esc(c.city)}${c.since?` · since ${esc(c.since)}`:''}</p>
 <ul class="tags">${tagList(c)}</ul>
@@ -593,6 +627,7 @@ files['companies.html'] = head('Compare pest control companies in Fort Worth, TX
 </div></section>
 <section class="band"><div class="wrap">
 <div class="filters" role="group" aria-label="Filter by pest"><button type="button" data-f="all" aria-pressed="true">All</button>${Object.entries(PEST_LABELS).map(([k,v])=>`<button type="button" data-f="${k}" aria-pressed="false">${v}</button>`).join('')}</div>
+<div class="city-filter"><label for="city-pick">City</label><select id="city-pick"><option value="">Fort Worth and all cities</option>${[...cities].sort((a,b)=>a.name.localeCompare(b.name)).map(x=>`<option value="${x.slug}">${esc(x.name)}</option>`).join('')}</select></div>
 <p class="count" id="count" aria-live="polite">Showing all ${companies.length} companies</p>
 <ul class="co-list" id="cos">${companies.map(coCard).join('\n')}</ul>
 <div class="note">Listings are for general reference and are not recommendations. Check each company's license, insurance and pricing before hiring. Own one of these companies? <a href="/for-businesses">Claim or update your listing</a>.</div>
@@ -602,14 +637,23 @@ files['companies.html'] = head('Compare pest control companies in Fort Worth, TX
 <a class="btn btn-dark" href="/#quote">Get free quotes</a>
 </div></section>
 <script>
-(function(){var btns=document.querySelectorAll('.filters button'),cards=document.querySelectorAll('#cos .co'),count=document.getElementById('count'),labels=${JSON.stringify(PEST_LABELS)};
-function apply(f){var n=0;cards.forEach(function(c){var show=f==='all'||c.dataset.pests.split(' ').indexOf(f)>-1;c.hidden=!show;if(show)n++;});btns.forEach(function(b){b.setAttribute('aria-pressed',b.dataset.f===f?'true':'false');});count.textContent=f==='all'?'Showing all '+n+' companies':n+' companies treat '+labels[f].toLowerCase();}
-btns.forEach(function(b){b.addEventListener('click',function(){apply(b.dataset.f);try{history.replaceState(null,'',b.dataset.f==='all'?'/companies':'/companies?pest='+b.dataset.f);}catch(e){}});});
-var q=new URLSearchParams(location.search).get('pest');if(q&&labels[q])apply(q);})();
+(function(){var btns=document.querySelectorAll('.filters button'),cards=document.querySelectorAll('#cos .co'),count=document.getElementById('count'),pick=document.getElementById('city-pick'),labels=${JSON.stringify(PEST_LABELS)},pest='all';
+function cityName(){return pick.value?pick.options[pick.selectedIndex].text:'';}
+function apply(){var n=0,city=pick.value;cards.forEach(function(c){var show=(pest==='all'||c.dataset.pests.split(' ').indexOf(pest)>-1)&&(!city||c.dataset.cities.split(' ').indexOf(city)>-1);c.hidden=!show;if(show)n++;});
+btns.forEach(function(b){b.setAttribute('aria-pressed',b.dataset.f===pest?'true':'false');});
+var t=n===1?'1 company':n+' companies';t+=pest==='all'?'':' treat '+labels[pest].toLowerCase();if(city)t+=(pest==='all'?' serve ':' in ')+cityName();if(pest==='all'&&!city)t='Showing all '+n+' companies';
+count.textContent=t;
+var qs=[];if(pest!=='all')qs.push('pest='+pest);if(city)qs.push('city='+city);try{history.replaceState(null,'','/companies'+(qs.length?'?'+qs.join('&'):''));}catch(e){}}
+btns.forEach(function(b){b.addEventListener('click',function(){pest=b.dataset.f;apply();});});
+pick.addEventListener('change',apply);
+var u=new URLSearchParams(location.search),q=u.get('pest'),cq=u.get('city');if(q&&labels[q])pest=q;if(cq&&pick.querySelector('option[value="'+cq.replace(/[^a-z0-9-]/g,'')+'"]'))pick.value=cq;if(pest!=='all'||pick.value)apply();})();
 </script>` + foot;
 
 for (const c of companies) {
-  const related = (c.pests.length ? companies.filter(o => o.slug !== c.slug && o.pests.some(t => c.pests.includes(t))) : companies.filter(o => o.slug !== c.slug && o.city === c.city)).slice(0, 4);
+  const related = companies.filter(o => o.slug !== c.slug).map(o => ({o,
+      score: (o.city === c.city ? 3 : 0) + o.pests.filter(t => c.pests.includes(t)).length + 0.5 * coCities[o.slug].filter(x => coCities[c.slug].includes(x)).length,
+      tie: hash(c.slug + '|' + o.slug)}))
+    .sort((a, b) => b.score - a.score || a.tie - b.tie).slice(0, 4).map(x => x.o);
   const ld = {"@context":"https://schema.org","@type":"PestControlService","name":c.name,"telephone":c.phone,"url":c.website||undefined,"areaServed":c.areas,"address":c.address};
   files['companies/' + c.slug + '.html'] = head(`${c.name}: pest control in ${c.city}, TX | FW Pest Pros`, `${c.name} in ${c.city}, TX. Phone ${c.phone}. ${c.pests.length?`Treats ${c.pests.map(t=>PEST_LABELS[t].toLowerCase()).join(', ')}.`:'General pest control.'} Service area, website and how to request a quote.`, '/companies/' + c.slug) + `
 <section class="page-hero on-dark"><div class="wrap">
