@@ -23,7 +23,8 @@
 <header class="site-head"><div class="wrap">
 <a class="brand" href="/"><img src="/img/logo-horizontal.png" width="575" height="180" alt="FW Pest Pros"></a>
 <nav class="site-nav" aria-label="Main">
-<a href="/companies">Companies</a><a href="/pest-control">Cities</a><a href="/#pests">Pests</a><a href="/#how">How it works</a><a href="/for-businesses">For businesses</a><a class="btn" href="/#quote">Get quotes</a>
+<button type="button" class="nav-toggle" aria-expanded="false" aria-controls="nav-links">Menu</button>
+<div class="nav-links" id="nav-links"><a href="/companies">Companies</a><a href="/pest-control">Cities</a><a href="/#pests">Pests</a><a href="/#how">How it works</a><a href="/for-businesses">For businesses</a></div><a class="btn" href="/#quote">Get quotes</a>
 </nav></div></header>
 <main id="main">
 <section class="page-hero on-dark"><div class="wrap">
@@ -45,8 +46,8 @@
 <h2 class="display">What they treat</h2>
 <ul class="tags" style="margin-bottom:24px"><li>Termites</li></ul>
 <h2 class="display">Similar companies</h2>
-<ul class="pest-cos"><li><a href="/companies/abc-home-commercial-fort-worth">ABC Home &amp; Commercial Services</a><span>Fort Worth</span></li><li><a href="/companies/alamo-termite-pest-control">Alamo Termite &amp; Pest Control</a><span>Fort Worth</span></li><li><a href="/companies/all-american-pest-management">All American Pest Management</a><span>Irving</span></li><li><a href="/companies/all-seasons-pest-control">All Seasons Pest Control</a><span>Euless</span></li></ul>
-<p><a href="/companies">See all 55 companies</a></p>
+<ul class="pest-cos"><li><a href="/companies/all-seasons-pest-control">All Seasons Pest Control</a><span>Euless</span></li><li><a href="/companies/critter-stop">Critter Stop</a><span>Haltom City</span></li><li><a href="/companies/one-stop-pest-termite">One Stop Pest &amp; Termite Control</a><span>Arlington</span></li><li><a href="/companies/fort-worth-pest-termite">Fort Worth Pest &amp; Termite</a><span>Arlington</span></li></ul>
+<p><a href="/companies">See all 54 companies</a></p>
 <div class="note">Details come from the company's own website and may change. Check licensing, insurance and pricing directly before hiring. Is this your company? <a href="/for-businesses">Claim or update this listing</a>.</div>
 </div>
 <div class="sticky"><div class="quote quote-alt" id="quote">
@@ -55,7 +56,7 @@
 <form name="quote-request" method="POST" action="/thanks" data-netlify="true" netlify-honeypot="company-website">
 <input type="hidden" name="form-name" value="quote-request">
 <input type="hidden" name="page" value="co-the-bug-dude">
-<p class="hp"><label>Leave empty <input name="company-website" tabindex="-1" autocomplete="off"></label></p>
+<p class="hp" aria-hidden="true"><label>Leave empty <input name="company-website" tabindex="-1" autocomplete="off"></label></p>
 <fieldset><legend>What's the problem?</legend><div class="tiles">
 <label class="tile"><input type="radio" name="pest" value="Termites" required><span><b>Termites</b><small>Mud tubes, discarded wings</small></span></label>
 <label class="tile"><input type="radio" name="pest" value="Rodents"><span><b>Rodents</b><small>Droppings, scratching at night</small></span></label>
@@ -90,5 +91,13 @@
 </div>
 <p class="fine">FW Pest Pros is a directory and referral service, not a pest control company, and does not perform pest control work. Information on this site is for general reference. Before hiring, check each provider's license, insurance, pricing and service details directly. &copy; 2026 FW Pest Pros.</p>
 </div></footer>
+<script>
+(function(){var nav=document.querySelector('.site-nav'),b=nav&&nav.querySelector('.nav-toggle');if(!b)return;
+function set(o){nav.classList.toggle('open',o);b.setAttribute('aria-expanded',o?'true':'false');b.textContent=o?'Close':'Menu';}
+b.addEventListener('click',function(){set(!nav.classList.contains('open'));});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&nav.classList.contains('open')){set(false);b.focus();}});
+document.addEventListener('click',function(e){if(nav.classList.contains('open')&&!nav.contains(e.target))set(false);});
+nav.querySelectorAll('.nav-links a').forEach(function(a){a.addEventListener('click',function(){set(false);});});})();
+</script>
 </body>
 </html>

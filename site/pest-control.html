@@ -23,7 +23,8 @@
 <header class="site-head"><div class="wrap">
 <a class="brand" href="/"><img src="/img/logo-horizontal.png" width="575" height="180" alt="FW Pest Pros"></a>
 <nav class="site-nav" aria-label="Main">
-<a href="/companies">Companies</a><a href="/pest-control">Cities</a><a href="/#pests">Pests</a><a href="/#how">How it works</a><a href="/for-businesses">For businesses</a><a class="btn" href="/#quote">Get quotes</a>
+<button type="button" class="nav-toggle" aria-expanded="false" aria-controls="nav-links">Menu</button>
+<div class="nav-links" id="nav-links"><a href="/companies">Companies</a><a href="/pest-control">Cities</a><a href="/#pests">Pests</a><a href="/#how">How it works</a><a href="/for-businesses">For businesses</a></div><a class="btn" href="/#quote">Get quotes</a>
 </nav></div></header>
 <main id="main">
 <section class="page-hero on-dark"><div class="wrap">
@@ -33,7 +34,7 @@
 </div></section>
 <section class="band"><div class="wrap">
 <ul class="pest-list city-hub">
-<li><a href="/companies"><span><strong>Fort Worth</strong><em>All 55 listed companies</em></span><span class="go">Compare</span></a></li>
+<li><a href="/companies"><span><strong>Fort Worth</strong><em>All 54 listed companies</em></span><span class="go">Compare</span></a></li>
 <li><a href="/pest-control/arlington"><span><strong>Arlington</strong><em>21 companies serve it</em></span><span class="go">See companies</span></a></li>
 <li><a href="/pest-control/mansfield"><span><strong>Mansfield</strong><em>10 companies serve it</em></span><span class="go">See companies</span></a></li>
 <li><a href="/pest-control/north-richland-hills"><span><strong>North Richland Hills</strong><em>15 companies serve it</em></span><span class="go">See companies</span></a></li>
@@ -62,5 +63,13 @@
 </div>
 <p class="fine">FW Pest Pros is a directory and referral service, not a pest control company, and does not perform pest control work. Information on this site is for general reference. Before hiring, check each provider's license, insurance, pricing and service details directly. &copy; 2026 FW Pest Pros.</p>
 </div></footer>
+<script>
+(function(){var nav=document.querySelector('.site-nav'),b=nav&&nav.querySelector('.nav-toggle');if(!b)return;
+function set(o){nav.classList.toggle('open',o);b.setAttribute('aria-expanded',o?'true':'false');b.textContent=o?'Close':'Menu';}
+b.addEventListener('click',function(){set(!nav.classList.contains('open'));});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&nav.classList.contains('open')){set(false);b.focus();}});
+document.addEventListener('click',function(e){if(nav.classList.contains('open')&&!nav.contains(e.target))set(false);});
+nav.querySelectorAll('.nav-links a').forEach(function(a){a.addEventListener('click',function(){set(false);});});})();
+</script>
 </body>
 </html>

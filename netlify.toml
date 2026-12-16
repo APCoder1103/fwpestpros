@@ -1,2 +1,8 @@
 [build]
   publish = "site"
+
+# Urbanex Pest Control was removed from the directory (no local address, out-of-state phone number).
+[[redirects]]
+  from = "/companies/urbanex-pest-control"
+  to = "/companies"
+  status = 301

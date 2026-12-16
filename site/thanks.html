@@ -23,7 +23,8 @@
 <header class="site-head"><div class="wrap">
 <a class="brand" href="/"><img src="/img/logo-horizontal.png" width="575" height="180" alt="FW Pest Pros"></a>
 <nav class="site-nav" aria-label="Main">
-<a href="/companies">Companies</a><a href="/pest-control">Cities</a><a href="/#pests">Pests</a><a href="/#how">How it works</a><a href="/for-businesses">For businesses</a><a class="btn" href="/#quote">Get quotes</a>
+<button type="button" class="nav-toggle" aria-expanded="false" aria-controls="nav-links">Menu</button>
+<div class="nav-links" id="nav-links"><a href="/companies">Companies</a><a href="/pest-control">Cities</a><a href="/#pests">Pests</a><a href="/#how">How it works</a><a href="/for-businesses">For businesses</a></div><a class="btn" href="/#quote">Get quotes</a>
 </nav></div></header>
 <main id="main">
 <section class="simple"><div><img src="/img/two-pros.png" width="517" height="359" alt=""><h1 class="display">Request sent</h1><p>Thanks. We've got your details and will pass them on. Expect a call or email soon. Questions? Write to <a href="mailto:paul@fwpestpros.com">paul@fwpestpros.com</a>.</p><a class="btn" href="/">Back to FW Pest Pros</a></div></section></main>
@@ -36,5 +37,13 @@
 </div>
 <p class="fine">FW Pest Pros is a directory and referral service, not a pest control company, and does not perform pest control work. Information on this site is for general reference. Before hiring, check each provider's license, insurance, pricing and service details directly. &copy; 2026 FW Pest Pros.</p>
 </div></footer>
+<script>
+(function(){var nav=document.querySelector('.site-nav'),b=nav&&nav.querySelector('.nav-toggle');if(!b)return;
+function set(o){nav.classList.toggle('open',o);b.setAttribute('aria-expanded',o?'true':'false');b.textContent=o?'Close':'Menu';}
+b.addEventListener('click',function(){set(!nav.classList.contains('open'));});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&nav.classList.contains('open')){set(false);b.focus();}});
+document.addEventListener('click',function(e){if(nav.classList.contains('open')&&!nav.contains(e.target))set(false);});
+nav.querySelectorAll('.nav-links a').forEach(function(a){a.addEventListener('click',function(){set(false);});});})();
+</script>
 </body>
 </html>
